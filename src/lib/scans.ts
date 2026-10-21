@@ -107,6 +107,10 @@ export interface BackendFinding {
   /** The owner marked it "not an issue" for this app (excluded from the grade). */
   dismissed?: boolean;
   dismissReason?: string;
+  /** Extra hardening, not a hole (e.g. missing security headers): the "Good to have" section. */
+  goodToHave?: boolean;
+  /** For the grouped security-headers finding: each missing header and what it stops. */
+  headers?: { name: string; stops: string }[];
 }
 
 /** A security check the app PASSED (positive result). No severity or fix. */
@@ -130,7 +134,7 @@ export interface ScanDoc {
   status: 'queued' | 'running' | 'done' | 'error';
   grade?: 'A' | 'B' | 'C' | 'D' | 'F';
   score?: number;
-  counts?: { critical: number; high: number; medium: number; low: number; info: number; passed: number };
+  counts?: { critical: number; high: number; medium: number; low: number; info: number; passed: number; goodToHave?: number };
   /** Security checks the app passed (positive results) — shown as "What's solid". */
   passed?: PassedCheck[];
   /** Informational notes about how the scan ran (e.g. "History too large…"). */

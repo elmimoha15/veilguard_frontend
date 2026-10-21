@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { type App } from '@/lib/hooks';
 import { subscribeFindings, type BackendFinding, type ScanDoc } from '@/lib/scans';
-import { toUiFinding, type UiFinding, activeFindings } from '@/lib/adapters';
+import { toUiFinding, type UiFinding, activeFindings, GOOD_TO_HAVE_INTRO } from '@/lib/adapters';
 import { useAuth, isPaid } from '@/lib/auth';
 import { useApp } from './state';
 import { api } from '@/lib/api';
@@ -89,7 +89,21 @@ export default function TodoScreen({ app, initialScanId }: { app: App; initialSc
     return <Card flat className="text-center border-t border-border"><div className="py-10 text-[15px]" style={{ color: '#737373' }}>Scanning… your action list will appear here.</div></Card>;
   }
 
-  const open = activeFindings(rawItems.map(toUiFinding)).sort((a, b) => sevRank(b.severity) - sevRank(a.severity));
+  const active = activeFindings(rawItems.map(toUiFinding)).sort((a, b) => sevRank(b.severity) - sevRank(a.severity));
+  // "Good to have" hardening is always last, under its own heading, never mixed into the real tasks.
+  const open = active.filter((f) => !f.goodToHave);
+  const goodToHave = active.filter((f) => f.goodToHave);
+  const goodToHaveCard = goodToHave.length > 0 && (
+    <Card flat className="py-7 border-t border-border">
+      <h2 className="text-[16px] font-medium mb-1">Good to have</h2>
+      <p className="text-[13px] mb-2" style={{ color: '#737373' }}>{GOOD_TO_HAVE_INTRO}</p>
+      <div className="flex flex-col">
+        {goodToHave.map((f, i) => (
+          <TaskRow key={f.id} f={f} first={i === 0} onViewFix={() => router.push(`/finding?scan=${scanId}&id=${f.id}`)} />
+        ))}
+      </div>
+    </Card>
+  );
 
   // Clean app (nothing open): a positive state, never an empty page.
   if (open.length === 0) {
@@ -118,6 +132,7 @@ export default function TodoScreen({ app, initialScanId }: { app: App; initialSc
             ))}
           </div>
         </Card>
+        {goodToHaveCard}
       </div>
     );
   }
@@ -176,6 +191,8 @@ export default function TodoScreen({ app, initialScanId }: { app: App; initialSc
           </div>
         )}
       </Card>
+
+      {goodToHaveCard}
     </div>
   );
 }
@@ -185,7 +202,9 @@ function TaskRow({ f, first, onViewFix }: { f: UiFinding; first?: boolean; onVie
     <div className="flex items-start gap-3 py-[13px]" style={{ borderTop: first ? undefined : '1px solid #F4F4F4' }}>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-[9px] flex-wrap">
-          <SeverityText sev={f.sev} />
+          {f.goodToHave
+            ? <span className="text-[11px] font-semibold tracking-[0.06em] text-muted">GOOD TO HAVE</span>
+            : <SeverityText sev={f.sev} />}
           {f.where && <span className="font-mono text-[11.5px] truncate" style={{ color: '#A3A3A3' }}>{f.where}</span>}
         </div>
         <div className="text-[14.5px] font-medium mt-[3px]">{f.title}</div>

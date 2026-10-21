@@ -15,6 +15,7 @@ import { type Grade } from './data';
 import { Card, PillButton, SeverityChip, GradeSquare, SectionLabel, SeverityTiles } from './primitives';
 import DeepScanHints from './DeepScanHints';
 import ScanNotes from './ScanNotes';
+import GoodToHave from './GoodToHave';
 import GradeExplainer from './GradeExplainer';
 
 /**
@@ -70,7 +71,9 @@ export default function ScanResultScreen() {
   const counts = toUiCounts(scan, findings);
   const grade = scan?.grade;
   const hero = grade ? HERO[grade] : null;
-  const top = findings.slice(0, 5);
+  // "Good to have" hardening never counts as something that needs attention.
+  const goodToHave = findings.filter((f) => f.goodToHave);
+  const top = findings.filter((f) => !f.goodToHave).slice(0, 5);
 
   // Re-run the same scan and hand off to the fresh run (uploads have no file to
   // resend → send back to My Apps to pick the folder again).
@@ -182,6 +185,9 @@ export default function ScanResultScreen() {
         onSeeAll={openFindings}
         onUpgrade={() => router.push(billingHref())}
       />
+
+      {/* Extra hardening (e.g. security headers), collapsed below the real issues. */}
+      <GoodToHave items={goodToHave} onOpen={(f) => router.push(`/finding?scan=${scanId}&id=${f.id}`)} />
     </div>
   );
 }

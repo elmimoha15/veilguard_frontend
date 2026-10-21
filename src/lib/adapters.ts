@@ -28,6 +28,9 @@ export interface UiFinding {
   dismissReason?: string;
   potentialSeverity?: BackendFinding['severity'];
   verifyHint?: string;
+  /** Extra hardening (e.g. security headers): the collapsed "Good to have" section, never urgent. */
+  goodToHave: boolean;
+  headers?: { name: string; stops: string }[];
 }
 
 /** Findings that count: everything the owner hasn't dismissed as a false positive. */
@@ -35,9 +38,28 @@ export function activeFindings<T extends { dismissed?: boolean }>(list: T[]): T[
   return list.filter((f) => !f.dismissed);
 }
 
+/**
+ * "Good to have" hardening. Scans from before the grouping stored one finding per
+ * missing header (WEB_CONFIG_MISSING_*) without the flag; those count too.
+ */
+export function isGoodToHave(f: { goodToHave?: boolean; ruleId?: string }): boolean {
+  return f.goodToHave === true || /^WEB_CONFIG_MISSING_/.test(f.ruleId ?? '');
+}
+
+/** The intro line shown with every "Good to have" section. */
+export const GOOD_TO_HAVE_INTRO = 'Extra hardening. Not urgent, but worth adding.';
+
 /** A finding is "confirmed" unless it's low-confidence (a possible/verify note). */
 export function isConfirmed(f: UiFinding): boolean {
   return f.confidence !== 'low';
+}
+
+/**
+ * Can this finding appear in the dashboard's "Fix these first"? Real, confirmed
+ * issues only: never passes, "possible: verify" notes, or "Good to have" hardening.
+ */
+export function isFixFirst(f: UiFinding): boolean {
+  return f.sev !== 'PASSED' && isConfirmed(f) && !f.goodToHave;
 }
 
 export const SEV_COLOR: Record<UiSev, string> = {
@@ -98,6 +120,8 @@ export function toUiFinding(f: BackendFinding & { id: string }): UiFinding {
     dismissReason: f.dismissReason,
     potentialSeverity: f.potentialSeverity,
     verifyHint: f.verifyHint,
+    goodToHave: isGoodToHave(f),
+    headers: f.headers,
   };
 }
 
@@ -114,7 +138,8 @@ export function toUiCounts(scan: ScanDoc | null, findings: UiFinding[]): UiCount
     const c = scan.counts;
     return { critical: c.critical, warnings: c.high + c.medium + c.low, passed: c.passed, total: findings.length };
   }
-  // Derive from findings while the scan is still running.
+  // Derive from findings while the scan is still running ("Good to have" is counted apart).
+  findings = findings.filter((f) => !f.goodToHave);
   const critical = findings.filter((f) => f.sev === 'CRITICAL').length;
   const warnings = findings.filter((f) => f.sev === 'WARNING').length;
   const passed = findings.filter((f) => f.sev === 'PASSED').length;

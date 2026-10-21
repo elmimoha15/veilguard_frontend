@@ -12,6 +12,7 @@ import { billingHref } from '@/lib/url';
 import DeepScanHints from './DeepScanHints';
 import PassedChecks from './PassedChecks';
 import ScanNotes from './ScanNotes';
+import GoodToHave from './GoodToHave';
 import { EmptyState } from './EmptyState';
 import { SEV_COLOR, SEV_TINT, STATUS_META, CONF_META, CONF_TINT } from './data';
 import { SeverityChip, PillButton, Card, SeverityTiles } from './primitives';
@@ -74,9 +75,11 @@ export default function FindingsScreen({ app, initialScanId, onWhatToDo }: { app
 
   const all = rawItems.map(toUiFinding).sort((a, b) => rank(b.sev) - rank(a.sev));
   // Findings marked "not an issue" don't count anywhere; they live in a collapsed list.
-  const findings = activeFindings(all);
+  // "Good to have" hardening sits in its own collapsed section, apart from the real issues.
+  const goodToHave = activeFindings(all).filter((f) => f.goodToHave);
+  const findings = activeFindings(all).filter((f) => !f.goodToHave);
   const dismissedList = all.filter((f) => f.dismissed);
-  const prevFindings = diffReady ? activeFindings(prev.items.map(toUiFinding)) : [];
+  const prevFindings = diffReady ? activeFindings(prev.items.map(toUiFinding)).filter((f) => !f.goodToHave) : [];
   const prevKeys = new Set(prevFindings.map(keyOf));
   // A finding dismissed since the last scan wasn't "fixed", so match against all of them.
   const currentKeys = new Set(all.map(keyOf));
@@ -142,7 +145,7 @@ export default function FindingsScreen({ app, initialScanId, onWhatToDo }: { app
       ) : running && findings.length === 0 ? (
         <Card flat className="text-center border-t border-border"><div className="py-10 text-[15px]" style={{ color: '#737373' }}>Scanning… findings will appear here live.</div></Card>
       ) : totalShown === 0 ? (
-        <Card flat className="border-t border-border pt-2"><EmptyState title="No issues found" subtitle="This scan came back clean, nothing to fix right now." /></Card>
+        <Card flat className="border-t border-border pt-2"><EmptyState title={goodToHave.length ? 'No urgent issues' : 'No issues found'} subtitle={goodToHave.length ? 'Nothing to fix right now. A few optional extras are below.' : 'This scan came back clean, nothing to fix right now.'} /></Card>
       ) : (
         <Card flat className="py-7 border-t border-border">
           <div className="flex items-center justify-between mb-1">
@@ -175,6 +178,9 @@ export default function FindingsScreen({ app, initialScanId, onWhatToDo }: { app
           )}
         </Card>
       )}
+
+      {/* Extra hardening (e.g. security headers): collapsed, never competing with real issues. */}
+      {!errored && <GoodToHave items={goodToHave} onOpen={(f) => router.push(`/finding?scan=${scanId}&id=${f.id}`)} />}
 
       {/* Marked "not an issue": hidden from the grade, never silently lost. */}
       {dismissedList.length > 0 && <DismissedList scanId={selected.id} items={dismissedList} />}

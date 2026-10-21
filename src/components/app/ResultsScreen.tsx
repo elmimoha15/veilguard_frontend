@@ -152,7 +152,9 @@ export default function ResultsScreen() {
     );
   }
 
-  const issues = findings.filter((f) => f.sev !== 'PASSED');
+  // "Good to have" hardening stays off this one-screen summary (full results only).
+  const issues = findings.filter((f) => f.sev !== 'PASSED' && !f.goodToHave);
+  const hasGoodToHave = findings.some((f) => f.goodToHave);
   // The preview leads with confirmed findings; "possible: verify" ones never headline.
   const preview = issues.filter(isConfirmed).slice(0, PREVIEW);
   const more = issues.length - preview.length;
@@ -195,7 +197,7 @@ export default function ResultsScreen() {
           {/* top issues preview */}
           <div className="mt-5 w-full border-t border-border">
             {preview.length === 0 ? (
-              <p className="py-5 text-center text-[15px] text-muted">No issues found. Nice work.</p>
+              <p className="py-5 text-center text-[15px] text-muted">{hasGoodToHave ? 'No urgent issues found. Nice work.' : 'No issues found. Nice work.'}</p>
             ) : (
               preview.map((f, i) => {
                 // Only the top issue is readable; the next ones tease (blurred).

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from './state';
 import { SEV_META, SEV_COLOR, SEV_TINT, CONF_META, CONF_TINT } from './data';
 import { subscribeFinding, type BackendFinding } from '@/lib/scans';
-import { toUiFinding } from '@/lib/adapters';
+import { toUiFinding, GOOD_TO_HAVE_INTRO } from '@/lib/adapters';
 import { api } from '@/lib/api';
 import { billingHref } from '@/lib/url';
 import { SectionLabel, NewBadge, PillButton } from './primitives';
@@ -80,7 +80,7 @@ export default function FindingDetailScreen() {
       <div className="flex items-center gap-2 flex-wrap mb-[12px]">
         <span className="inline-flex items-center gap-[7px] rounded-full px-[12px] py-[6px] text-[13.5px] font-medium" style={{ background: SEV_TINT[f.sev].bg, color: SEV_TINT[f.sev].fg }}>
           <span className="inline-block w-[9px] h-[9px] rounded-full" style={{ background: SEV_COLOR[f.sev] }} />
-          {meta.sevPlain}
+          {f.goodToHave ? 'Good to have' : meta.sevPlain}
         </span>
         <Chip>{f.cat}</Chip>
         {f.cwe && <Chip mono>{f.cwe}</Chip>}
@@ -91,7 +91,7 @@ export default function FindingDetailScreen() {
         {isNew && <NewBadge />}
       </div>
       <h1 className="text-[30px] font-semibold tracking-[-0.025em] leading-[1.1] max-w-[64ch]">{f.title}</h1>
-      <p className="text-[15px] text-muted leading-[1.55] mt-[7px] max-w-[68ch]">{meta.sevHint}</p>
+      <p className="text-[15px] text-muted leading-[1.55] mt-[7px] max-w-[68ch]">{f.goodToHave ? GOOD_TO_HAVE_INTRO : meta.sevHint}</p>
       {CONF_META[f.confidence].note && (
         <div className="mt-4 rounded-[10px] px-4 py-3 text-[13.5px] leading-[1.55]" style={{ background: CONF_TINT.bg, color: '#57534E' }}>
           <div className="font-semibold text-ink">{CONF_META[f.confidence].note}</div>
@@ -131,6 +131,21 @@ export default function FindingDetailScreen() {
           )}
         </div>
       </div>
+
+      {/* grouped security headers: each missing one and what it stops */}
+      {f.headers && f.headers.length > 0 && (
+        <div className="mt-8">
+          <SectionLabel className="mb-3">What each header stops</SectionLabel>
+          <div className="border-y border-border">
+            {f.headers.map((h, i) => (
+              <div key={h.name} className="grid sm:grid-cols-[240px_1fr] gap-x-6 gap-y-1 py-[12px]" style={{ borderTop: i === 0 ? undefined : '1px solid #F4F4F4' }}>
+                <div className="font-mono text-[13px] text-ink">{h.name}</div>
+                <div className="text-[14px] leading-[1.55] text-[#3b3a37]">{h.stops}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* how to fix */}
       <div className="mt-9 mb-[6px]">
