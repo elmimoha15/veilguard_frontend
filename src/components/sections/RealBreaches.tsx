@@ -12,9 +12,9 @@ export default function RealBreaches() {
           sub="Every one of these was a real, working app, often praised for how fast it shipped, until someone opened the network tab. The pattern is the same one Veilguard scans for."
         />
 
-        <div className="mt-14 grid gap-px bg-[#E8E7E3] md:grid-cols-2">
+        <div className="mt-14 stagger grid gap-px bg-[#E8E7E3] md:grid-cols-2">
           {REAL_BREACHES.map((b) => (
-            <div key={b.app} className="bg-white px-7 py-8 flex flex-col">
+            <div key={b.app} className="spot bg-white px-7 py-8 flex flex-col">
               <div className="flex items-baseline gap-2.5 flex-wrap">
                 <span className="text-[17px] font-semibold text-ink">{b.app}</span>
                 <span className="text-[12.5px] text-faint">{b.when}{b.tag ? ` · ${b.tag}` : ''}</span>

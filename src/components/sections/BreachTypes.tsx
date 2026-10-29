@@ -12,9 +12,9 @@ export default function BreachTypes() {
           sub="None of these show up as a bug. Your app looks like it works, because it does. The doors it left unlocked are simply invisible until someone walks through one."
         />
 
-        <div className="mt-14 grid gap-px bg-[#E8E7E3] sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 stagger grid gap-px bg-[#E8E7E3] sm:grid-cols-2 lg:grid-cols-3">
           {BREACH_TYPES.map((b) => (
-            <div key={b.title} className="bg-white px-7 py-8 flex flex-col">
+            <div key={b.title} className="spot bg-white px-7 py-8 flex flex-col">
               <h3 className="text-[18px] font-semibold leading-[1.25] text-ink">{b.title}</h3>
               <p className="mt-3 text-[14px] leading-[1.6] text-muted flex-1">{b.means} {b.cost}</p>
               {b.seen && (

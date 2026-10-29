@@ -1,23 +1,31 @@
 import ScanInput from '@/components/sections/ScanInput';
+import ScanBackdrop from '@/components/sections/ScanBackdrop';
+import KeyStream from '@/components/sections/KeyStream';
 
-/** Hero: centered headline + scan box on the clean white page. */
+/** Hero: centered headline + scan box over the grid and the GradientASCII key field. */
 export default function Hero() {
   return (
     <section id="top" className="relative w-screen ml-[calc(50%-50vw)] pt-[clamp(100px,12vw,150px)]">
+      {/* Bleeds up behind the floating nav so the grid starts at the very top. */}
+      <ScanBackdrop className="-top-[120px]" />
+      <KeyStream />
+
       <div className="an-max relative z-10 flex flex-col items-center text-center px-5">
-        <h1 className="max-w-[16ch] text-[clamp(38px,6vw,64px)] font-semibold tracking-[-0.03em] leading-[1.03] text-ink text-balance">
-          Find out if your app is safe to charge money.
+        <h1 className="hero-in max-w-[16ch] text-[clamp(38px,6vw,64px)] font-semibold tracking-[-0.03em] leading-[1.03] text-ink text-balance" style={{ animationDelay: '0s' }}>
+          Find out if your app is <span className="hero-mark">safe to charge money.</span>
         </h1>
-        <p className="mt-5 max-w-[46ch] text-[clamp(16px,1.7vw,19px)] leading-[1.5] text-muted text-pretty">
+        <p className="hero-in mt-5 max-w-[46ch] text-[clamp(16px,1.7vw,19px)] leading-[1.5] text-muted text-pretty" style={{ animationDelay: '.18s' }}>
           Paste your app link and get a plain-English A to F security grade in 60 seconds, plus the exact fix for every issue.
         </p>
 
-        <ScanInput />
+        <div className="hero-in w-full flex justify-center" style={{ animationDelay: '.28s' }}>
+          <ScanInput />
+        </div>
 
-        <p className="mt-5 text-[14px] text-muted">Join 200+ founders shipping safer apps with Veilguard</p>
+        <p className="hero-in mt-5 text-[14px] text-muted" style={{ animationDelay: '.38s' }}>Join 200+ founders shipping safer apps with Veilguard</p>
       </div>
 
-      <div className="pb-[clamp(48px,6vw,80px)]" />
+      <div className="pb-[clamp(110px,12vw,180px)]" />
     </section>
   );
 }

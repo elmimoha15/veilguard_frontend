@@ -14,6 +14,7 @@ import Pricing from '@/components/sections/Pricing';
 import FinalCta from '@/components/sections/FinalCta';
 import GoogleOneTap from '@/components/auth/GoogleOneTap';
 import Reveal from '@/components/ui/Reveal';
+import CardSpotlight from '@/components/ui/CardSpotlight';
 import { FAQS } from '@/content/landing';
 
 export const metadata: Metadata = {
@@ -36,6 +37,9 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <GoogleOneTap />
+      <CardSpotlight />
+      {/* Scroll progress (CSS scroll-timeline; hidden where unsupported). */}
+      <div aria-hidden className="scroll-progress" />
       <Hero />
       <Reveal><LogoWall /></Reveal>
       <Reveal><ProductShowcase /></Reveal>

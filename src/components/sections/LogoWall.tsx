@@ -41,11 +41,11 @@ export default function LogoWall() {
           Works with the tools you already build with
         </p>
 
-        <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E8E7E3]">
+        <div className="stagger grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E8E7E3]">
           {GROUPS.map((g) => (
             <div key={g.label} className="flex flex-col items-center px-6 py-8 sm:py-1 sm:px-10 first:sm:pl-0 last:sm:pr-0">
               <div className="text-[11px] uppercase tracking-[0.14em] text-faint mb-7">{g.label}</div>
-              <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-7 [&_img]:brightness-0 [&_img]:opacity-60">
+              <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-7 [&_img]:brightness-0 [&_img]:opacity-60 [&_img]:transition-[filter,opacity,transform] [&_img]:duration-300 [&_img:hover]:brightness-100 [&_img:hover]:opacity-100 [&_img:hover]:-translate-y-0.5">
                 {g.logos.map((l) => (
                   <img key={l.src} src={l.src} alt={l.alt} draggable={false} className="h-[26px] w-auto select-none" />
                 ))}

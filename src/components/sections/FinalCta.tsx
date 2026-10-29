@@ -1,20 +1,24 @@
 import ScanInput from '@/components/sections/ScanInput';
 import { PillLabel } from '@/components/sections/annot/kit';
+import ScanBackdrop from '@/components/sections/ScanBackdrop';
 
-/** Closing CTA: a centered "get started" band, delimited by hairlines, with the hero scan box. */
+/** Closing CTA: a rounded "get started" panel over the scanner backdrop, with the hero scan box. */
 export default function FinalCta() {
   return (
     <section className="an-x an-sec">
       <div className="an-max">
-        <div className="border-y border-[#E8E7E3] py-16 sm:py-20 flex flex-col items-center text-center">
-          <PillLabel>Get started</PillLabel>
-          <h2 className="mt-5 text-[clamp(30px,4vw,46px)] font-semibold tracking-[-0.02em] leading-[1.05] text-ink max-w-[16ch]">
-            Find your grade today.
-          </h2>
-          <p className="mt-4 max-w-[46ch] text-[16px] leading-[1.55] text-muted text-pretty">
-            Paste your app link and get a plain-English A to F security grade in 60 seconds. Free.
-          </p>
-          <ScanInput />
+        <div className="relative overflow-hidden rounded-[28px] border border-[#E8E7E3] bg-white py-16 sm:py-24 px-5 flex flex-col items-center text-center">
+          <ScanBackdrop />
+          <div className="relative z-10 flex flex-col items-center w-full">
+            <PillLabel>Get started</PillLabel>
+            <h2 className="mt-5 text-[clamp(30px,4vw,46px)] font-semibold tracking-[-0.02em] leading-[1.05] text-ink max-w-[16ch]">
+              Find your grade today.
+            </h2>
+            <p className="mt-4 max-w-[46ch] text-[16px] leading-[1.55] text-muted text-pretty">
+              Paste your app link and get a plain-English A to F security grade in 60 seconds. Free.
+            </p>
+            <ScanInput />
+          </div>
         </div>
       </div>
     </section>

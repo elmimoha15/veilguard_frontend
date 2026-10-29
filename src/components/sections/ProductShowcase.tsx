@@ -340,8 +340,8 @@ export default function ProductShowcase() {
         </div>
       </div>
 
-      <div className="mt-6 mx-auto w-full max-w-[1480px] px-3 sm:px-4">
-        <div className="app-theme select-none overflow-hidden rounded-[20px] border border-[#ECEBE7] bg-white shadow-[0_40px_100px_-55px_rgba(0,0,0,0.45)]">
+      <div className="sc-stage mt-6 mx-auto w-full max-w-[1480px] px-3 sm:px-4">
+        <div className="sc-tilt app-theme select-none overflow-hidden rounded-[20px] border border-[#ECEBE7] bg-white shadow-[0_40px_100px_-55px_rgba(0,0,0,0.45)]">
           <div className="flex h-[840px]">
             <Sidebar tab={tab} />
             <div className="relative flex-1 min-w-0 flex flex-col">
