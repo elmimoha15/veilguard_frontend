@@ -51,6 +51,7 @@ const CRUMB: Record<string, string> = {
   settings: 'Settings',
   empty: 'All clear',
   feedback: 'Feedback',
+  launch: 'Launch Check',
 };
 
 /* Inline line-icons (17px, 1.6 stroke) matching the handoff. */

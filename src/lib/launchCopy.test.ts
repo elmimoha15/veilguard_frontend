@@ -10,6 +10,8 @@ const FILES = [
   'src/components/sections/LaunchSteps.tsx',
   'src/components/sections/Hero.tsx',
   'src/components/sections/FinalCta.tsx',
+  'src/components/app/ResultsScreen.tsx',
+  'src/components/app/ScanResultScreen.tsx',
 ];
 
 /** Visible copy only: JSX text and string literals, without code comments. */

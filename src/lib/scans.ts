@@ -129,7 +129,8 @@ export interface ScanDoc {
   sources?: { github?: boolean; githubRepo?: string; supabase?: boolean; url?: string };
   ownerUid?: string | null;
   /** Slice 7: 'monitor' = an automatic re-scan; `appId` ties it to a registry app. */
-  origin?: 'user' | 'monitor';
+  /** 'launch' = a Launch Check attack run; shown on the Launch page, not as its own app or scan. */
+  origin?: 'user' | 'monitor' | 'launch';
   appId?: string;
   status: 'queued' | 'running' | 'done' | 'error';
   grade?: 'A' | 'B' | 'C' | 'D' | 'F';

@@ -14,7 +14,8 @@ export function useMyScans(): { scans: ScanDoc[]; loading: boolean } {
     if (!user) return;
     // setState only from the Firestore subscription callback (the legitimate
     // external-store case), never synchronously in the effect body.
-    return subscribeMyScans(user.uid, (scans) => setState({ scans, loading: false }));
+    // Launch Check runs live on the Launch page; they are not apps or scan history.
+    return subscribeMyScans(user.uid, (scans) => setState({ scans: scans.filter((s) => s.origin !== 'launch'), loading: false }));
   }, [user]);
   // Signed-out is a derived state — no scans, nothing loading.
   return user ? state : { scans: [], loading: false };

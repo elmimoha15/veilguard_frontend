@@ -127,15 +127,22 @@ export function rememberLaunchIntent(path: string): void {
   try { localStorage.setItem(AFTER_SIGNUP, path); } catch { /* storage blocked: they land on the dashboard */ }
 }
 
-/** Take (and clear) the remembered destination. Only in-app Launch paths are honoured. */
-export function takeLaunchIntent(): string | null {
+/**
+ * The remembered destination, left in place: the auth gate can bounce a freshly
+ * onboarded user through /onboarding once more before the profile updates, so
+ * the Launch page clears it on arrival (clearLaunchIntent). Only in-app Launch
+ * paths are honoured.
+ */
+export function peekLaunchIntent(): string | null {
   try {
     const v = localStorage.getItem(AFTER_SIGNUP);
-    localStorage.removeItem(AFTER_SIGNUP);
     return v && v.startsWith('/launch?') ? v : null;
   } catch {
     return null;
   }
+}
+export function clearLaunchIntent(): void {
+  try { localStorage.removeItem(AFTER_SIGNUP); } catch { /* ignore */ }
 }
 
 const AFTER_CONNECT = 'vg_after_connect';

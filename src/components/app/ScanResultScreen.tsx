@@ -24,11 +24,11 @@ import GradeExplainer from './GradeExplainer';
  * destination, to review a scan later the user opens the Findings tab.
  */
 const HERO: Record<string, { label: string; labelColor: string; headline: string }> = {
-  A: { label: 'LOOKING GOOD', labelColor: '#157A43', headline: 'Your app looks safe to charge money.' },
+  A: { label: 'LOOKING GOOD', labelColor: '#157A43', headline: 'No serious problems in this scan.' },
   B: { label: 'LOOKING GOOD', labelColor: '#157A43', headline: 'Your app is in good shape.' },
   C: { label: 'NEEDS WORK', labelColor: '#9A6412', headline: 'A few things to fix before you charge money.' },
-  D: { label: 'CRITICAL RISK', labelColor: '#C23B3F', headline: 'Your app isn’t safe to charge money yet.' },
-  F: { label: 'CRITICAL RISK', labelColor: '#C23B3F', headline: 'Your app isn’t safe to charge money yet.' },
+  D: { label: 'CRITICAL RISK', labelColor: '#C23B3F', headline: 'Fix these before you launch.' },
+  F: { label: 'CRITICAL RISK', labelColor: '#C23B3F', headline: 'Fix these before you launch.' },
 };
 
 const Chevron = () => (

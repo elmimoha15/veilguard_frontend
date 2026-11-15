@@ -13,6 +13,7 @@ import {
   subscribeRun,
   ineligibleText,
   rememberConnectReturn,
+  clearLaunchIntent,
   testedList,
   fmtDay,
   TOOL_LABEL,
@@ -48,6 +49,9 @@ export default function LaunchScreen() {
       ? records.find((r) => !!r.url && hostOf(r.url) === hostOf(urlParam)) ?? null
       : null;
   const appId = record?.id ?? null;
+
+  // Arrived: the remembered after-sign-up destination has done its job.
+  useEffect(() => { clearLaunchIntent(); }, []);
 
   // Coming from the results page with only a URL: save the app (if new), then use its id.
   useEffect(() => {

@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/api';
 import { claimScanForUser } from '@/lib/claim';
 import { postAuthDestination } from '@/lib/onboardingFlow';
-import { rememberLaunchIntent, takeLaunchIntent } from '@/lib/launch';
+import { rememberLaunchIntent, peekLaunchIntent } from '@/lib/launch';
 import { useApp } from './state';
 import { subscribeScan, subscribeFindings, type ScanDoc, type BackendFinding } from '@/lib/scans';
 import { toUiFinding, toUiCounts, GRADE_COLOR, activeFindings, isConfirmed } from '@/lib/adapters';
@@ -19,11 +19,11 @@ import { scanFailure, SUPPORT_LINK, type ScanKind } from '@/lib/scanError';
 import { SeverityTiles, SeverityText } from './primitives';
 
 const HERO: Record<string, { label: string; labelColor: string; headline: string }> = {
-  A: { label: 'LOOKING GOOD', labelColor: '#1F9D57', headline: 'Your app looks safe to charge money.' },
+  A: { label: 'LOOKING GOOD', labelColor: '#1F9D57', headline: 'No serious problems in this scan.' },
   B: { label: 'LOOKING GOOD', labelColor: '#1F9D57', headline: 'Your app is in good shape.' },
   C: { label: 'NEEDS WORK', labelColor: '#E0932F', headline: 'A few things to fix before you charge money.' },
-  D: { label: 'CRITICAL RISK', labelColor: '#E5484D', headline: 'Your app isn’t safe to charge money yet.' },
-  F: { label: 'CRITICAL RISK', labelColor: '#E5484D', headline: 'Your app isn’t safe to charge money yet.' },
+  D: { label: 'CRITICAL RISK', labelColor: '#E5484D', headline: 'Fix these before you launch.' },
+  F: { label: 'CRITICAL RISK', labelColor: '#E5484D', headline: 'Fix these before you launch.' },
 };
 
 /** How many issues the one-screen result previews before "+ N more". */
@@ -67,7 +67,7 @@ export default function ResultsScreen() {
     if (c && !c.ok && c.status !== 404) toast('We’ll finish saving your scan in a moment.', '#E0932F');
     const p = profile ?? (await refreshProfile());
     // Already onboarded and heading for a Launch Check: go straight there.
-    router.replace((p?.onboarded && takeLaunchIntent()) || postAuthDestination({ onboarded: !!p?.onboarded, scanId }));
+    router.replace((p?.onboarded && peekLaunchIntent()) || postAuthDestination({ onboarded: !!p?.onboarded, scanId }));
   }, [scanId, profile, refreshProfile, router, toast]);
 
   // Signed out: the full sign-up page, carrying this scan so it's claimed after.
@@ -240,7 +240,7 @@ export default function ResultsScreen() {
               )
             ) : (
               <Link href={signupHref} className={ctaClass}>
-                {issues.length > 0 ? 'Sign up free to see how to fix these' : 'Sign up free to monitor your app'}
+                {issues.length > 0 ? 'Sign up free to see how to fix these' : 'Sign up free to save your results'}
               </Link>
             )}
             <p className="mt-2 text-[13px] text-faint text-center">Free. Your scan is saved to your account, no re-scan.</p>
