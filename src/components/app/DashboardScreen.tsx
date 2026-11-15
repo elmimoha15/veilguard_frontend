@@ -12,6 +12,7 @@ import { billingHref } from '@/lib/url';
 import { SEV_COLOR, type Grade } from './data';
 import { Card, PageHeading, PillButton, Segmented, AreaTrend, Donut, Sparkline, ProgressBar, GradeSquare, SeverityChip, Heatmap } from './primitives';
 import { useAuth, isPaid } from '@/lib/auth';
+import { flagOn } from '@/lib/flags';
 import ActionButton from '@/components/ui/ActionButton';
 import UpgradeReminder from './UpgradeReminder';
 import { EmptyState } from './EmptyState';
@@ -79,6 +80,10 @@ export default function DashboardScreen() {
   const { setModal, setActiveSite, toast, setPendingScanId } = useApp();
   const { profile } = useAuth();
   const paid = isPaid(profile);
+  // Older dashboard pieces, hidden behind flags (Guard accounts still see them).
+  const showHero = flagOn('progressHero', profile);
+  const showCharts = flagOn('dashboardCharts', profile);
+  const showHeat = flagOn('heatmap', profile);
   const { apps, scans, loading } = useApps();
   const { events } = useMonitorEvents();
   const [range, setRange] = useState<Range>('12');
@@ -247,7 +252,7 @@ export default function DashboardScreen() {
 
   return (
     <div className="vg-fade">
-      <UpgradeReminder />
+      {flagOn('guardPlan', profile) && <UpgradeReminder />}
       <PageHeading title="Overview" subtitle="Your progress and what to do next." />
       <OverviewScanCard />
 
@@ -262,6 +267,7 @@ export default function DashboardScreen() {
         <div className="grid gap-0 items-start min-[1080px]:grid-cols-[minmax(0,1fr)_316px]">
           {/* ===== main column ===== */}
           <div className="flex flex-col divide-y divide-border min-[1080px]:pr-8">
+            {showHero && (<>
             {/* 1, progress hero — scoped to the selected app (selector shown with 2+ apps) */}
             <Card flat className="py-6">
               {apps.length > 1 && (
@@ -332,7 +338,9 @@ export default function DashboardScreen() {
                 </div>
               </div>
             </Card>
+            </>)}
 
+            {showCharts && (<>
             {/* 2, what's at risk + donut */}
             <Card flat className="py-7">
               <div className="flex items-baseline justify-between gap-3">
@@ -440,10 +448,12 @@ export default function DashboardScreen() {
                 })}
               </div>
             </Card>
+            </>)}
           </div>
 
           {/* ===== right rail ===== */}
           <div className="flex flex-col divide-y divide-border border-t border-border pt-7 min-[1080px]:border-t-0 min-[1080px]:pt-0 min-[1080px]:border-l min-[1080px]:pl-8 min-[1080px]:sticky min-[1080px]:top-[96px]">
+            {showHeat && (
             <Card flat className="pb-7 min-[1080px]:pt-0">
               <h3 className="text-[15px] font-medium">Scan activity</h3>
               <p className="text-[13px] mt-[1px]" style={{ color: '#A3A3A3' }}>Last 28 days</p>
@@ -454,6 +464,7 @@ export default function DashboardScreen() {
                 <span>today</span>
               </div>
             </Card>
+            )}
 
             <Card flat className="py-7">
               <div className="flex items-center justify-between">

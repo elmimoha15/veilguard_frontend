@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth, isPaid } from '@/lib/auth';
+import { flagOn } from '@/lib/flags';
 import { useApps, useMonitorEvents, repoDisplay } from '@/lib/hooks';
 import { deriveAlerts, countUnseen } from '@/lib/alerts';
 import { api } from '@/lib/api';
@@ -170,7 +171,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <SideNavRow icon="dashboard" label="Overview" active={isActive('dashboard')} onClick={() => go('/dashboard')} />
       <SideNavRow icon="apps" label="My apps" active={isActive('apps')} count={apps.length} onClick={() => go('/apps')} />
-      <SideNavRow icon="alerts" label="Alerts" active={isActive('alerts')} count={alertCount} onClick={onAlerts} />
+      {flagOn('alertsInbox', profile) && <SideNavRow icon="alerts" label="Alerts" active={isActive('alerts')} count={alertCount} onClick={onAlerts} />}
 
       {/* Your apps */}
       <div className="text-[13px] px-[10px] pt-[22px] pb-2" style={{ color: '#A3A3A3' }}>Your apps</div>
@@ -285,19 +286,25 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <ActionButton onClick={confirmAddApp} disabled={starting} icon={<ScanGlyph />} tooltip="~60s · no signup" className="w-full mt-3 h-[46px]">{starting ? 'Scanning…' : 'Run free scan'}</ActionButton>
           <p className="text-[11px] font-medium tracking-[0.03em] text-center mt-3" style={{ color: '#A3A3A3' }}>EXTERNAL CHECKS ONLY · YOUR CODE STAYS YOURS</p>
 
+          {(flagOn('guardPlan', profile) || flagOn('zipUpload', profile)) && (<>
           <div className="flex items-center gap-3 my-[18px]">
             <span className="flex-1 h-px bg-border" />
             <span className="kicker">Deeper checks · Pro</span>
             <span className="flex-1 h-px bg-border" />
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+            {flagOn('guardPlan', profile) && (
             <button onClick={openDeep} className="vg-abtn vg-abtn--outline w-full">
               <ActionInner icon={<BrandLogo name="github" size={16} />}><BrandLogo name="github" size={16} /> GitHub repo</ActionInner>
             </button>
+            )}
+            {flagOn('zipUpload', profile) && (
             <button onClick={openUpload} className="vg-abtn vg-abtn--outline w-full">
               <ActionInner icon={<IconFolder />}><IconFolder /> Upload a folder</ActionInner>
             </button>
+            )}
           </div>
+          </>)}
         </ModalOverlay>
       )}
 
