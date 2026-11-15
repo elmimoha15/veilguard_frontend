@@ -19,6 +19,7 @@ import FindingsScreen from './FindingsScreen';
 import TodoScreen from './TodoScreen';
 import GradeExplainer from './GradeExplainer';
 import MonitoringScreen from './MonitoringScreen';
+import VerifiedCard from './VerifiedCard';
 
 /** Worst-first over the raw 5-level severity. */
 const sevRank = (s: BackendFinding['severity']) => ({ critical: 5, high: 4, medium: 3, low: 2, info: 1 }[s] ?? 0);
@@ -261,6 +262,9 @@ export default function AppDetailScreen() {
 
       {tab === 'overview' && (
       <>
+      {/* Veilguard Verified: public page + live badge */}
+      <VerifiedCard app={app} records={records} onViewFindings={() => goTab('findings', latest?.id)} onRescan={() => void rescan()} />
+
       {/* Latest scan */}
       {latest ? (
         <Card flat className="py-7">

@@ -242,6 +242,10 @@ export default function ResultsScreen() {
               </Link>
             )}
             <p className="mt-2 text-[13px] text-faint text-center">Free. Your scan is saved to your account, no re-scan.</p>
+            <p className="mt-4 text-[13.5px] text-muted text-center">
+              Want a badge you can show customers?{' '}
+              <Link href={user ? '/apps' : signupHref} className="text-ink underline underline-offset-2">Get verified</Link>
+            </p>
           </div>
         </div>
       </main>

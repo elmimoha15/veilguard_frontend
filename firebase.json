@@ -5,6 +5,7 @@
     "trailingSlash": false,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "predeploy": ["npm run build"],
+    "rewrites": [{ "source": "/verified/**", "destination": "/verified.html" }],
     "headers": [
       {
         "source": "**",

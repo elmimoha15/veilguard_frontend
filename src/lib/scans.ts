@@ -309,16 +309,17 @@ export function upsertApp(records: AppRecord[], patch: { url?: string; githubRep
   const idx = records.findIndex(
     (r) => (!!host && !!r.url && hostOf(r.url) === host) || (!!patch.githubRepo && r.githubRepo === patch.githubRepo),
   );
+  // Firestore rejects `undefined` field values, so absent lenses are left off entirely.
+  const defined = (url?: string, githubRepo?: string) => ({ ...(url ? { url } : {}), ...(githubRepo ? { githubRepo } : {}) });
   if (idx >= 0) {
     const cur = records[idx]!;
-    const merged: AppRecord = { ...cur, url: cur.url ?? patch.url, githubRepo: cur.githubRepo ?? patch.githubRepo };
+    const merged: AppRecord = { ...cur, ...defined(cur.url ?? patch.url, cur.githubRepo ?? patch.githubRepo) };
     return records.map((r, i) => (i === idx ? merged : r));
   }
   const rec: AppRecord = {
     id: crypto.randomUUID(),
     name: patch.name ?? host ?? patch.githubRepo ?? 'App',
-    url: patch.url,
-    githubRepo: patch.githubRepo,
+    ...defined(patch.url, patch.githubRepo),
     createdAt: new Date().toISOString(),
   };
   return [...records, rec];

@@ -1,4 +1,5 @@
 import { auth } from './firebase';
+import type { OwnerVerification, PublicVerification } from './verification';
 
 /**
  * Thin client for the Veilguard backend dev-server. All app→backend calls go
@@ -323,6 +324,27 @@ export const api = {
   /** GUARD-only: one organized AI prompt containing every fix for a scan (else 402). */
   allFixesPrompt: (scanId: string) =>
     call<{ prompt?: string; count?: number; error?: string }>('POST', '/allFixesPrompt', { body: { scanId }, auth: 'required', retry: true }),
+
+  /* ---- Verified: public verification page + live badge (per app) ---- */
+
+  /** Start (idempotently) an app's verification; returns it with the ownership-proof options. */
+  verificationStart: (appId: string) =>
+    call<OwnerVerification & { error?: string }>('POST', '/verification/start', { body: { appId }, auth: 'required', retry: true }),
+  /** Look for the ownership proof now (DNS record, meta tag, file, or the GitHub connection). */
+  verificationCheckOwnership: (appId: string) =>
+    call<{ ok?: boolean; method?: string; verification?: OwnerVerification; error?: string }>('POST', '/verification/ownership/check', { body: { appId }, auth: 'required' }),
+  /** Recompute from the latest scans (after a re-scan). */
+  verificationRefresh: (appId: string) =>
+    call<OwnerVerification & { error?: string }>('POST', '/verification/refresh', { body: { appId }, auth: 'required', retry: true }),
+  /** Show or hide the public page. */
+  verificationSettings: (appId: string, isPublic: boolean) =>
+    call<{ ok?: boolean; error?: string }>('POST', '/verification/settings', { body: { appId, public: isPublic }, auth: 'required' }),
+  /** One-time Polar checkout for Verified on this app → { url }. Granted only by the webhook. */
+  verifiedCheckout: (appId: string, next?: string) =>
+    call<{ url?: string; error?: string }>('POST', '/verification/checkout', { body: { appId, next }, auth: 'required' }),
+  /** Public page data (no auth). 404 when unknown or hidden by the owner. */
+  publicVerification: (slug: string) =>
+    call<PublicVerification & { error?: string }>('GET', `/public/verification/${encodeURIComponent(slug)}`, { auth: 'none', retry: true }),
 
   /** Send a feedback / help / bug message. Anonymous allowed (auth optional). The
    *  backend stores it in Firestore + emails support; context fields are auto-captured. */
