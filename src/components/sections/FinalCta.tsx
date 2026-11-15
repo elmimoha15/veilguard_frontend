@@ -12,10 +12,10 @@ export default function FinalCta() {
           <div className="relative z-10 flex flex-col items-center w-full">
             <PillLabel>Get started</PillLabel>
             <h2 className="mt-5 text-[clamp(30px,4vw,46px)] font-semibold tracking-[-0.02em] leading-[1.05] text-ink max-w-[16ch]">
-              Find your grade today.
+              Before you launch, let us try to break in.
             </h2>
             <p className="mt-4 max-w-[46ch] text-[16px] leading-[1.55] text-muted text-pretty">
-              Paste your app link and get a plain-English A to F security grade in 60 seconds. Free.
+              Start with a free scan. It takes about 60 seconds and needs no signup.
             </p>
             <ScanInput />
           </div>

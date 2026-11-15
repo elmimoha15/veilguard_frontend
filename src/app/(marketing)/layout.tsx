@@ -35,10 +35,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                   },
                   {
                     '@type': 'Offer',
-                    name: 'Guard',
-                    price: '19',
+                    name: 'Launch Check',
+                    price: '39',
                     priceCurrency: 'USD',
-                    description: 'Repo, upload & URL scans with AI-written fixes, auto re-scan on every deploy, instant email alerts, and a deep Supabase & Firebase audit. $19/month.',
+                    description: 'One time per app: Veilguard tries to read your database the way a stranger would, shows proof of what it reached, gives one prompt to fix it, and lets you check your fix for 30 days.',
                   },
                 ],
                 featureList: [
@@ -48,7 +48,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                   'Firebase security rules analysis',
                   'CORS and open-API misconfiguration checks',
                   'Exact copy-paste fixes and ready-made prompts for your AI tool',
-                  'Continuous monitoring with re-scan on every deploy and email alerts',
+                  'Launch Check: tries to read your database as a stranger and shows proof',
                 ],
               },
               {

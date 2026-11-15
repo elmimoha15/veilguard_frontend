@@ -16,9 +16,11 @@ import GoogleOneTap from '@/components/auth/GoogleOneTap';
 import Reveal from '@/components/ui/Reveal';
 import CardSpotlight from '@/components/ui/CardSpotlight';
 import { FAQS } from '@/content/landing';
+import LaunchSteps from '@/components/sections/LaunchSteps';
+import { flagOn } from '@/lib/flags';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Veilguard: AI App Security Scanner, Graded in 60s' },
+  title: { absolute: 'Veilguard: Before you launch, let us try to break in' },
   alternates: { canonical: '/' },
 };
 
@@ -42,13 +44,14 @@ export default function Home() {
       <div aria-hidden className="scroll-progress" />
       <Hero />
       <Reveal><LogoWall /></Reveal>
+      <Reveal><LaunchSteps /></Reveal>
       <Reveal><ProductShowcase /></Reveal>
-      <Reveal><ScanTypes /></Reveal>
+      {flagOn('guardPlan') && <Reveal><ScanTypes /></Reveal>}
       <Reveal><Problem /></Reveal>
       <Reveal><BreachTypes /></Reveal>
       <Reveal><Difference /></Reveal>
       <Reveal><RealBreaches /></Reveal>
-      <Reveal><Monitor /></Reveal>
+      {flagOn('monitoring') && <Reveal><Monitor /></Reveal>}
       <Reveal><Faq /></Reveal>
       <Reveal><LearnStrip /></Reveal>
       <Reveal><Pricing /></Reveal>

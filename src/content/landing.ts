@@ -216,34 +216,48 @@ export const PLANS: Plan[] = [
     name: 'Free scan',
     price: '$0',
     cadence: '',
-    blurb: 'See exactly where you stand.',
+    blurb: 'See where you stand.',
     features: [
-      'Full A to F security grade',
-      'Every issue found & explained',
-      'Plain-English results',
+      'A plain-English grade for your live app',
+      'The worst problem we found, explained',
       'No signup required',
     ],
     cta: 'Scan my app',
     ctaHref: '#scan',
   },
   {
-    name: 'Guard',
-    price: '$19',
-    cadence: '/month',
-    blurb: 'Stay safe as you keep shipping.',
+    name: 'Launch Check',
+    price: '$39',
+    cadence: 'once per app',
+    blurb: 'Before you launch, let us try to break in.',
     features: [
-      'Repo, upload & URL scans + AI-written fixes',
-      'Auto re-scan on every deploy',
-      'Instant email alerts',
-      'Deep Supabase & Firebase audit',
+      'We try to read your database the way a stranger would, with proof of what we reached',
+      'Your code and live site checked for leaked keys and missing login checks',
+      'One prompt that fixes everything, written for your AI tool',
+      'Check your fix as often as you need for 30 days',
+      'A launch report when every attempt fails',
     ],
-    cta: 'Start monitoring',
-    // Sign up + the short questions, then straight to billing (Guard checkout).
-    ctaHref: '/onboarding?plan=guard',
+    cta: 'Start with a free scan',
+    ctaHref: '#scan',
     featured: true,
-    badge: 'Most popular',
   },
 ];
+
+/** The old monthly plan. Shown only when the guardPlan flag is on. */
+export const GUARD_PLAN: Plan = {
+  name: 'Guard',
+  price: '$19',
+  cadence: '/month',
+  blurb: 'Stay safe as you keep shipping.',
+  features: [
+    'Repo, upload & URL scans + AI-written fixes',
+    'Auto re-scan on every deploy',
+    'Instant email alerts',
+    'Deep Supabase & Firebase audit',
+  ],
+  cta: 'Start monitoring',
+  ctaHref: '/onboarding?plan=guard',
+};
 
 /* ---- FAQ ------------------------------------------------------------ */
 export const FAQS = [
@@ -261,11 +275,19 @@ export const FAQS = [
   },
   {
     q: 'Is the scan really free?',
-    a: 'Yes. The grade and full issue list cost nothing and need no account. You only pay when you want the fixes or ongoing monitoring.',
+    a: 'Yes. The free scan costs nothing and needs no account. You only pay, once per app, if you want a Launch Check.',
+  },
+  {
+    q: 'What does a Launch Check do?',
+    a: 'You connect your app with one click. We try to read your database the way a stranger on the internet would and show you proof of what we reached, like how many records anyone could read. We also check your code and live site for leaked keys and missing login checks. You get one prompt to paste into your AI tool, then press Check my fix to confirm it worked. When every attempt fails, you get a launch report.',
+  },
+  {
+    q: 'Will you change my app or my data?',
+    a: 'No. Veilguard only reads. We never change your app, your code or your database, and we keep counts, not your records. You apply the fix yourself by pasting our prompt into your own AI tool.',
   },
   {
     q: 'Is my Lovable app secure?',
-    a: 'Not automatically. A Lovable app built on Supabase is only safe if Row-Level Security is switched on for every table, and it often isn’t, which can leave your database readable by anyone holding the public key. Paste your URL and Veilguard checks it in about 60 seconds, free.',
+    a: 'Not automatically. A Lovable app built on Supabase only keeps data private if Row-Level Security is switched on for every table, and it often isn’t, which can leave your database readable by anyone holding the public key. Paste your URL for a free scan, and a Launch Check tries to read each table the way a stranger would.',
   },
   {
     q: 'How do I know if my Supabase database is exposed?',

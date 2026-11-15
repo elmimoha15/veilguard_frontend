@@ -1,20 +1,23 @@
 import Link from 'next/link';
 import { ActionInner } from '@/components/ui/ActionButton';
 import { CenterHead, PillLabel } from '@/components/sections/annot/kit';
-import { PLANS } from '@/content/landing';
+import { PLANS, GUARD_PLAN } from '@/content/landing';
+import { flagOn } from '@/lib/flags';
 import { cn } from '@/lib/utils';
 
 export default function Pricing() {
+  // The old Guard subscription stays hidden unless the guardPlan flag is on.
+  const plans = flagOn('guardPlan') ? [...PLANS, GUARD_PLAN] : PLANS;
   return (
     <section id="pricing" className="an-x an-sec">
       <div className="an-max">
         <CenterHead
           eyebrow="Pricing"
           title="Simple pricing."
-          sub="Scan and grade free, forever. Pay only when you want the fixes or someone watching your back as you ship."
+          sub="Scan free, forever. Pay once per app when you want us to try breaking in."
         />
         <div className="mt-14 grid sm:grid-cols-2 max-w-[820px] mx-auto items-stretch divide-y sm:divide-y-0 sm:divide-x divide-[#E8E7E3]">
-          {PLANS.map((p, i) => (
+          {plans.map((p, i) => (
             <div key={p.name} className={cn('flex flex-col py-8 sm:py-2', i === 0 ? 'sm:pr-10' : 'sm:pl-10')}>
               <div className="flex items-center gap-2.5">
                 <h3 className="text-[20px] font-semibold text-ink">{p.name}</h3>
