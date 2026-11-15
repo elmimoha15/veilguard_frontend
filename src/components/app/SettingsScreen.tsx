@@ -8,6 +8,7 @@ import { useAuth, isPaid, getLastProvider, ensureFreshLogin, consumeReauthDone }
 import { billingHref } from '@/lib/url';
 import { SUPPORT_MAILTO } from '@/content/site';
 import { api } from '@/lib/api';
+import { takeConnectReturn } from '@/lib/launch';
 import { saveNotifications, saveAlertEmail } from '@/lib/scans';
 import { Toggle } from './ui';
 import { PageHeading, Card, PillButton } from './primitives';
@@ -171,7 +172,8 @@ export default function SettingsScreen() {
         const msg = err === 'access_denied' ? 'Connection cancelled. Try again.' : provider ? `Couldn’t connect to ${provider}, please try again.` : 'Couldn’t complete the connection, please try again.';
         toast(msg, '#DC2626');
       }
-      router.replace('/settings');
+      // Started from a Launch Check? Take the user back there.
+      router.replace((connected && takeConnectReturn()) || '/settings');
     })();
   }, [params, refreshProfile, router, toast]);
 

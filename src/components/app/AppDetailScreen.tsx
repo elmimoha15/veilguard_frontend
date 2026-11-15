@@ -5,13 +5,14 @@ import { createPortal } from 'react-dom';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth, isPaid } from '@/lib/auth';
+import { flagOn } from '@/lib/flags';
 import { useApps, findActiveApp, timeAgo, repoDisplay, type App } from '@/lib/hooks';
 import { saveApps, upsertApp, getFindings, type BackendFinding, type ScanDoc } from '@/lib/scans';
 import { toUiFinding, type UiFinding, activeFindings } from '@/lib/adapters';
 import { scanFailure, startFailure } from '@/lib/scanError';
 import { api } from '@/lib/api';
 import { GradeHelp } from './GradeHelp';
-import { checkUrl, billingHref } from '@/lib/url';
+import { checkUrl, billingHref, hostOf } from '@/lib/url';
 import { Card, SectionLabel, PageHeading, Segmented, PillButton, GradeSquare } from './primitives';
 import type { Grade } from './data';
 import { RepoPicker } from './RepoPicker';
@@ -131,6 +132,19 @@ export default function AppDetailScreen() {
     return true;
   };
 
+  // Launch Check needs a saved app (registry id); a derived app is saved first.
+  const openLaunch = async () => {
+    if (!app || !user) return;
+    const host = app.host;
+    let rec = records.find((r) => (!!r.url && hostOf(r.url) === host) || (!!app.githubRepo && r.githubRepo === app.githubRepo));
+    if (!rec) {
+      const next = upsertApp(records, { url: app.url ?? app.latestUrlScan?.target.value, githubRepo: app.githubRepo, name: app.name });
+      await saveApps(user.uid, next).catch(() => {});
+      rec = next.find((r) => (!!r.url && hostOf(r.url) === host) || (!!app.githubRepo && r.githubRepo === app.githubRepo));
+    }
+    if (rec) router.push(`/launch?app=${encodeURIComponent(rec.id)}`);
+  };
+
   if (loading) return <div className="vg-skel h-[400px] rounded-[12px]" />;
 
   if (!app) {
@@ -169,7 +183,7 @@ export default function AppDetailScreen() {
   // Monitoring only makes sense for a repo-connected app (it re-scans code on
   // each deploy), a URL-only app has nothing to watch, so it gets no Monitoring
   // tab. MonitoringScreen handles the Pro upsell for free users.
-  const showMonitoring = !!app?.githubRepo;
+  const showMonitoring = !!app?.githubRepo && flagOn('monitoring', profile);
   const tab = ((): TabId => {
     const t = params.get('tab');
     if (t === 'monitoring') return showMonitoring ? 'monitoring' : 'overview';
@@ -261,6 +275,16 @@ export default function AppDetailScreen() {
 
       {tab === 'overview' && (
       <>
+      {/* Launch Check entry */}
+      <Card flat className="py-7 border-b border-border">
+        <SectionLabel>Launch Check</SectionLabel>
+        <div className="text-[19px] font-medium mt-[8px]">Before you launch, let us try to break in</div>
+        <p className="text-[13.5px] mt-[7px] leading-[1.55] max-w-[62ch]" style={{ color: '#737373' }}>
+          We try to read your database the way a stranger would, show you what we reached, and give you one prompt that fixes it.
+        </p>
+        <div className="mt-5"><PillButton onClick={() => void openLaunch()} disabled={starting}>Open Launch Check</PillButton></div>
+      </Card>
+
       {/* Latest scan */}
       {latest ? (
         <Card flat className="py-7">

@@ -20,7 +20,10 @@ function BillingSuccess() {
   const { profile, refreshProfile } = useAuth();
   const [tooLong, setTooLong] = useState(false);
 
-  const active = profile?.plan === 'guard';
+  // A Launch Check is a one-time purchase (no plan change): its page waits for the
+  // webhook live, so go straight back there.
+  const launchReturn = next.startsWith('/launch?');
+  const active = launchReturn || profile?.plan === 'guard';
 
   useEffect(() => {
     if (active) return;
@@ -32,10 +35,10 @@ function BillingSuccess() {
 
   useEffect(() => {
     if (active) {
-      const t = setTimeout(() => router.replace(next), 1200);
+      const t = setTimeout(() => router.replace(next), launchReturn ? 0 : 1200);
       return () => clearTimeout(t);
     }
-  }, [active, router, next]);
+  }, [active, router, next, launchReturn]);
 
   return (
     <div className="vg-fade max-w-[520px] mx-auto text-center py-20">

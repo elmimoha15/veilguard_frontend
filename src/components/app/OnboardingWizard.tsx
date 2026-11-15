@@ -9,6 +9,7 @@ import { checkUrl } from '@/lib/url';
 import { saveOnboarding, subscribeScan, type ScanDoc, type OnboardingAnswers } from '@/lib/scans';
 import { startUrlScan } from '@/lib/startScan';
 import { claimScanForUser, claimPendingScan } from '@/lib/claim';
+import { takeLaunchIntent } from '@/lib/launch';
 import {
   readEntry, resolveStep, nextStep, prevStep, questionSteps, shouldSkipBackend, detectedBackend,
   finishDestination, setPendingScan, getPendingScan, type ObStep,
@@ -112,7 +113,7 @@ export default function OnboardingWizard() {
       if (scanId) await claimScanForUser(scanId).catch(() => null);
       else await claimPendingScan();
       clearOb();
-      router.replace(finishDestination(plan));
+      router.replace(takeLaunchIntent() ?? finishDestination(plan));
     })();
   }, [isLegacy, loading, user, profile, scanId, plan, clearOb, router]);
 
@@ -175,7 +176,7 @@ export default function OnboardingWizard() {
       await refreshProfile();
     }
     clearOb();
-    router.replace(finishDestination(plan));
+    router.replace(takeLaunchIntent() ?? finishDestination(plan));
   };
 
   const go = (dir: 'next' | 'prev') => {

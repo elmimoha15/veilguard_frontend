@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/api';
 import { claimScanForUser } from '@/lib/claim';
 import { postAuthDestination } from '@/lib/onboardingFlow';
+import { rememberLaunchIntent, takeLaunchIntent } from '@/lib/launch';
 import { useApp } from './state';
 import { subscribeScan, subscribeFindings, type ScanDoc, type BackendFinding } from '@/lib/scans';
 import { toUiFinding, toUiCounts, GRADE_COLOR, activeFindings, isConfirmed } from '@/lib/adapters';
@@ -65,7 +66,8 @@ export default function ResultsScreen() {
     // Transient (offline / 5xx): onboarding claims it again on finish.
     if (c && !c.ok && c.status !== 404) toast('We’ll finish saving your scan in a moment.', '#E0932F');
     const p = profile ?? (await refreshProfile());
-    router.replace(postAuthDestination({ onboarded: !!p?.onboarded, scanId }));
+    // Already onboarded and heading for a Launch Check: go straight there.
+    router.replace((p?.onboarded && takeLaunchIntent()) || postAuthDestination({ onboarded: !!p?.onboarded, scanId }));
   }, [scanId, profile, refreshProfile, router, toast]);
 
   // Signed out: the full sign-up page, carrying this scan so it's claimed after.
@@ -243,6 +245,18 @@ export default function ResultsScreen() {
             )}
             <p className="mt-2 text-[13px] text-faint text-center">Free. Your scan is saved to your account, no re-scan.</p>
           </div>
+
+          {/* The offer: Launch Check (one time per app) */}
+          {scan?.status === 'done' && scan.type !== 'deep' && scan.type !== 'upload' && (
+            <LaunchOffer
+              onStart={() => {
+                const path = `/launch?url=${encodeURIComponent(scan.target.value)}`;
+                if (user) { router.push(path); return; }
+                rememberLaunchIntent(path);
+                router.push(signupHref);
+              }}
+            />
+          )}
         </div>
       </main>
     </div>
@@ -271,4 +285,25 @@ function LockIcon() {
 
 function rank(sev: string): number {
   return sev === 'CRITICAL' ? 3 : sev === 'WARNING' ? 2 : 1;
+}
+
+/** "Want us to try breaking in for real?" One clear paid next step after the free scan. */
+function LaunchOffer({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="mt-8 w-full rounded-[16px] border border-border bg-card px-6 py-6 text-left">
+      <div className="kicker">Launch Check</div>
+      <h2 className="text-[20px] font-semibold tracking-[-0.02em] mt-2">Want us to try breaking in for real?</h2>
+      <p className="text-[14px] text-muted mt-2 leading-[1.6] max-w-[60ch]">
+        Connect your app with one click. We try to read your database the way a stranger on the internet would, and show you
+        exactly what we reached. Then you get one prompt to paste into your AI tool, and you can check your fix as often as you
+        need for 30 days. When every attempt fails, you get a launch report.
+      </p>
+      <div className="mt-5 flex items-center gap-4 flex-wrap">
+        <button onClick={onStart} className="vg-press cursor-pointer inline-flex items-center justify-center bg-ink text-white font-medium text-[15px] rounded-[12px] px-6 h-[48px]">
+          Start my Launch Check, $39
+        </button>
+        <span className="text-[13px] text-faint">One time per app. No subscription. We never change your app.</span>
+      </div>
+    </div>
+  );
 }
