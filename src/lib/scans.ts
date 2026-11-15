@@ -147,6 +147,8 @@ export interface ScanDoc {
   createdAt: string;
   finishedAt?: string;
   progress?: { done: number; total: number; phase: string };
+  /** Launch Check runs: how much the stranger-access test covered. */
+  launch?: { backend: 'supabase' | 'firebase'; tablesChecked: number };
 }
 
 /** A short, muted "AI fixes · N findings · ~$X (Haiku)" label, or null if none. */

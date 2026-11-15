@@ -1,4 +1,5 @@
 import { auth } from './firebase';
+import type { LaunchCheck, LaunchInfo, LaunchRun } from './launch';
 
 /**
  * Thin client for the Veilguard backend dev-server. All app→backend calls go
@@ -323,6 +324,27 @@ export const api = {
   /** GUARD-only: one organized AI prompt containing every fix for a scan (else 402). */
   allFixesPrompt: (scanId: string) =>
     call<{ prompt?: string; count?: number; error?: string }>('POST', '/allFixesPrompt', { body: { scanId }, auth: 'required', retry: true }),
+
+  /* ---- Launch Check (one-time per app) ---- */
+
+  /** Confirm we can test this app: the connection must match the live app. No attack runs. */
+  launchPrepare: (appId: string) =>
+    call<{ launch?: LaunchCheck; error?: string } & Partial<LaunchInfo>>('POST', '/launch/prepare', { body: { appId }, auth: 'required', timeoutMs: 120_000 }),
+  launchConsent: (appId: string, textVersion: string) =>
+    call<{ ok?: boolean; error?: string }>('POST', '/launch/consent', { body: { appId, ownsApp: true, authorizeTesting: true, textVersion }, auth: 'required' }),
+  /** One-time Polar checkout → { url }. The webhook grants; never this call. */
+  launchCheckout: (appId: string, next?: string) =>
+    call<{ url?: string; error?: string }>('POST', '/launch/checkout', { body: { appId, next }, auth: 'required' }),
+  launchRun: (appId: string) =>
+    call<{ scanId?: string; kind?: string; error?: string; code?: string }>('POST', '/launch/run', { body: { appId }, auth: 'required' }),
+  launchTool: (appId: string, tool: string) =>
+    call<{ ok?: boolean; run?: LaunchRun; error?: string }>('POST', '/launch/tool', { body: { appId, tool }, auth: 'required' }),
+  launchPublic: (appId: string, table: string, isPublic: boolean) =>
+    call<{ ok?: boolean; run?: LaunchRun; error?: string }>('POST', '/launch/public', { body: { appId, table, isPublic }, auth: 'required' }),
+  launchRefresh: (appId: string) =>
+    call<{ ok?: boolean; run?: LaunchRun; error?: string }>('POST', '/launch/refresh', { body: { appId }, auth: 'required' }),
+  /** Download the launch report PDF (only once every break in attempt failed). */
+  launchReport: (appId: string) => downloadPdf('/launch/report', { appId }, 'veilguard-launch-report.pdf'),
 
   /** Send a feedback / help / bug message. Anonymous allowed (auth optional). The
    *  backend stores it in Firestore + emails support; context fields are auto-captured. */
