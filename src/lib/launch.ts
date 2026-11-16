@@ -18,7 +18,7 @@ export interface LaunchCheck {
   appName: string;
   appUrl: string | null;
   backend: Backend | null;
-  connections: { supabaseRef?: string; githubRepo?: string };
+  connections: { supabaseRef?: string; githubRepo?: string; supabaseRepoRef?: string };
   eligible: boolean;
   ineligibleReason: IneligibleReason | null;
   checkedAt: string | null;
@@ -105,11 +105,11 @@ export const TOOL_LABEL: Record<string, string> = {
 export function ineligibleText(reason: IneligibleReason | null, backend: Backend | null): string {
   switch (reason) {
     case 'not_connected':
-      return backend === 'supabase' ? 'Connect your Supabase project so we can confirm the app is yours.' : 'Connect your app so we can confirm it is yours.';
+      return backend === 'supabase' ? 'Connect your Supabase project so we can confirm the app is yours. Built with Lovable Cloud? Connect the GitHub repo with its code instead.' : 'Connect your app so we can confirm it is yours.';
     case 'project_mismatch':
       return backend === 'firebase'
         ? 'The connected GitHub repo uses a different Firebase project than your live app. Connect the repo for this app.'
-        : 'The connected Supabase project is not the one your live app uses. Connect the project this app uses.';
+        : 'The connected Supabase project is not the one your live app uses. Connect the project this app uses, or the GitHub repo with its code.';
     case 'firebase_needs_github':
       return 'Your app runs on Firebase. Connect the GitHub repo with its code so we can confirm it is yours.';
     case 'unreachable':

@@ -238,7 +238,7 @@ export default function LaunchScreen() {
         {/* 1. Connect */}
         <Step n={1} title="Connect your app" done={!!launch?.eligible}>
           {launch?.eligible ? (
-            <p>We can test this app. {launch.backend === 'firebase' ? 'Your connected GitHub repo confirms it is yours.' : 'Your connected Supabase project confirms it is yours.'}</p>
+            <p>We can test this app. {launch.backend === 'firebase' || launch.connections?.supabaseRepoRef ? 'Your connected GitHub repo confirms it is yours.' : 'Your connected Supabase project confirms it is yours.'}</p>
           ) : (
             <div className="space-y-4">
               <p>
@@ -254,7 +254,7 @@ export default function LaunchScreen() {
                 </PillButton>
                 <PillButton variant="outline" onClick={() => void prepare(appId)} disabled={preparing}>{preparing ? 'Checking…' : 'Check again'}</PillButton>
               </div>
-              <p className="text-[12.5px]" style={{ color: '#A3A3A3' }}>On Supabase, connect Supabase. On Firebase, connect the GitHub repo with the app code. Read only.</p>
+              <p className="text-[12.5px]" style={{ color: '#A3A3A3' }}>On Supabase, connect Supabase. Built with Lovable Cloud, connect the GitHub repo. On Firebase, connect the GitHub repo with the app code. Read only.</p>
             </div>
           )}
         </Step>
