@@ -111,6 +111,8 @@ export interface BackendFinding {
   goodToHave?: boolean;
   /** For the grouped security-headers finding: each missing header and what it stops. */
   headers?: { name: string; stops: string }[];
+  /** Third-party data credit (e.g. the advisory database behind a dependency finding). */
+  credit?: string;
 }
 
 /** A security check the app PASSED (positive result). No severity or fix. */

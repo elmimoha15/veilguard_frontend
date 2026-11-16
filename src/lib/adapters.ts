@@ -31,6 +31,8 @@ export interface UiFinding {
   /** Extra hardening (e.g. security headers): the collapsed "Good to have" section, never urgent. */
   goodToHave: boolean;
   headers?: { name: string; stops: string }[];
+  /** Third-party data credit, shown with the finding (the data's license asks for it). */
+  credit?: string;
 }
 
 /** Findings that count: everything the owner hasn't dismissed as a false positive. */
@@ -122,6 +124,7 @@ export function toUiFinding(f: BackendFinding & { id: string }): UiFinding {
     verifyHint: f.verifyHint,
     goodToHave: isGoodToHave(f),
     headers: f.headers,
+    credit: f.credit,
   };
 }
 

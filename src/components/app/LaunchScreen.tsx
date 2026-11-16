@@ -324,6 +324,7 @@ export default function LaunchScreen() {
                     <div className="min-w-0">
                       <div className="text-[14px] font-medium" style={{ color: '#262626' }}>{i.title}</div>
                       <div className="text-[12.5px] mt-1" style={{ color: '#737373' }}>{i.whyItMatters}{i.where ? ` (${i.where})` : ''}</div>
+                      {i.credit && <div className="text-[11.5px] mt-1" style={{ color: '#A3A3A3' }}>{i.credit}</div>}
                     </div>
                     <button type="button" className="text-[12.5px] underline underline-offset-2 shrink-0 cursor-pointer" style={{ color: '#525252' }} onClick={() => void notAProblem(i.findingId)} disabled={!!busy}>
                       {busy === `dismiss-${i.findingId}` ? 'Saving…' : 'Not a problem'}

@@ -92,6 +92,7 @@ export default function FindingDetailScreen() {
       </div>
       <h1 className="text-[30px] font-semibold tracking-[-0.025em] leading-[1.1] max-w-[64ch]">{f.title}</h1>
       <p className="text-[15px] text-muted leading-[1.55] mt-[7px] max-w-[68ch]">{f.goodToHave ? GOOD_TO_HAVE_INTRO : meta.sevHint}</p>
+      {f.credit && <p className="text-[12.5px] text-faint mt-[6px]">{f.credit}</p>}
       {CONF_META[f.confidence].note && (
         <div className="mt-4 rounded-[10px] px-4 py-3 text-[13.5px] leading-[1.55]" style={{ background: CONF_TINT.bg, color: '#57534E' }}>
           <div className="font-semibold text-ink">{CONF_META[f.confidence].note}</div>

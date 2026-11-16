@@ -53,7 +53,7 @@ export interface LaunchRun {
   testedAt: string;
   tested: { database: boolean; code: boolean; outside: boolean };
   proofs: LaunchProof[];
-  issues: { key: string; title: string; severity: string; whyItMatters: string; where?: string; findingId: string }[];
+  issues: { key: string; title: string; severity: string; whyItMatters: string; where?: string; findingId: string; credit?: string }[];
   needsChoice: string[];
   prompt: string | null;
   promptTool: string | null;
