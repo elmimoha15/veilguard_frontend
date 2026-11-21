@@ -6,13 +6,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth, isPaid } from '@/lib/auth';
 import { flagOn } from '@/lib/flags';
+import { StepChip, useMyLaunches, launchFor } from './LaunchHomeScreen';
 import { useApps, findActiveApp, timeAgo, repoDisplay, type App } from '@/lib/hooks';
-import { saveApps, upsertApp, getFindings, type BackendFinding, type ScanDoc } from '@/lib/scans';
+import { saveApps, upsertApp, ensureAppId, getFindings, type BackendFinding, type ScanDoc } from '@/lib/scans';
 import { toUiFinding, type UiFinding, activeFindings } from '@/lib/adapters';
 import { scanFailure, startFailure } from '@/lib/scanError';
 import { api } from '@/lib/api';
 import { GradeHelp } from './GradeHelp';
-import { checkUrl, billingHref, hostOf } from '@/lib/url';
+import { checkUrl, upsellHref } from '@/lib/url';
 import { Card, SectionLabel, PageHeading, Segmented, PillButton, GradeSquare } from './primitives';
 import type { Grade } from './data';
 import { RepoPicker } from './RepoPicker';
@@ -39,6 +40,7 @@ export default function AppDetailScreen() {
   const { setModal, setActiveSite, setPendingScanId, toast } = useApp();
   const { user, profile } = useAuth();
   const { apps, records, loading } = useApps();
+  const launches = useMyLaunches();
   const paid = isPaid(profile); // deep scan is a Pro feature
 
   const key = params.get('key');
@@ -88,7 +90,7 @@ export default function AppDetailScreen() {
     const f = startFailure(status, data);
     const color = f.quota ? '#D97706' : f.tone === 'user' && !f.upsell ? '#E0932F' : '#C23B3F';
     toast(f.message, color);
-    if (f.upsell && !paid) router.push(billingHref());
+    if (f.upsell && !paid) router.push(upsellHref());
   };
 
   const runUrl = async () => {
@@ -135,14 +137,8 @@ export default function AppDetailScreen() {
   // Launch Check needs a saved app (registry id); a derived app is saved first.
   const openLaunch = async () => {
     if (!app || !user) return;
-    const host = app.host;
-    let rec = records.find((r) => (!!r.url && hostOf(r.url) === host) || (!!app.githubRepo && r.githubRepo === app.githubRepo));
-    if (!rec) {
-      const next = upsertApp(records, { url: app.url ?? app.latestUrlScan?.target.value, githubRepo: app.githubRepo, name: app.name });
-      await saveApps(user.uid, next).catch(() => {});
-      rec = next.find((r) => (!!r.url && hostOf(r.url) === host) || (!!app.githubRepo && r.githubRepo === app.githubRepo));
-    }
-    if (rec) router.push(`/launch?app=${encodeURIComponent(rec.id)}`);
+    const id = await ensureAppId(user.uid, records, { url: app.url ?? app.latestUrlScan?.target.value, githubRepo: app.githubRepo, name: app.name });
+    if (id) router.push(`/launch?app=${encodeURIComponent(id)}`);
   };
 
   if (loading) return <div className="vg-skel h-[400px] rounded-[12px]" />;
@@ -208,7 +204,7 @@ export default function AppDetailScreen() {
     // Repo / deep scan (either an explicit deep scan or any repo-backed app).
     if (latest?.type === 'deep' || (rescanRepo && latest?.type !== 'upload')) {
       if (!rescanRepo) { toast('Reconnect this repo in Settings to re-scan its code.', '#E0932F'); router.push('/settings'); return; }
-      if (!paid) { toast('Deep scan is a Pro feature, upgrade to re-scan your code.', '#E0932F'); router.push(billingHref()); return; }
+      if (!paid) { toast('Deep scan is a Pro feature, upgrade to re-scan your code.', '#E0932F'); router.push(upsellHref()); return; }
       void startDeep(rescanRepo);
       return;
     }
@@ -277,12 +273,15 @@ export default function AppDetailScreen() {
       <>
       {/* Launch Check entry */}
       <Card flat className="py-7 border-b border-border">
-        <SectionLabel>Launch Check</SectionLabel>
+        <div className="flex items-center gap-3 flex-wrap">
+          <SectionLabel>Launch Check</SectionLabel>
+          {app && <StepChip l={launchFor(app, launches)} />}
+        </div>
         <div className="text-[19px] font-medium mt-[8px]">Before you launch, let us try to break in</div>
         <p className="text-[13.5px] mt-[7px] leading-[1.55] max-w-[62ch]" style={{ color: '#737373' }}>
           We try to read your database the way a stranger would, show you what we reached, and give you one prompt that fixes it.
         </p>
-        <div className="mt-5"><PillButton onClick={() => void openLaunch()} disabled={starting}>Open Launch Check</PillButton></div>
+        <div className="mt-5"><PillButton onClick={() => void openLaunch()} disabled={starting}>{app && launchFor(app, launches) ? 'Continue Launch Check' : 'Open Launch Check'}</PillButton></div>
       </Card>
 
       {/* Latest scan */}
@@ -334,7 +333,7 @@ export default function AppDetailScreen() {
           paid={paid}
           onViewFix={(f) => router.push(`/finding?scan=${latest.id}&id=${f.id}`)}
           onSeeAll={() => goTab('todo', latest.id)}
-          onUpgrade={() => router.push(billingHref())}
+          onUpgrade={() => router.push(upsellHref())}
         />
       )}
 

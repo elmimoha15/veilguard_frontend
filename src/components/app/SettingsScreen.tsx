@@ -1,11 +1,12 @@
 'use client';
 
+import { flagOn } from '@/lib/flags';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth, isPaid, getLastProvider, ensureFreshLogin, consumeReauthDone } from '@/lib/auth';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { SUPPORT_MAILTO } from '@/content/site';
 import { api } from '@/lib/api';
 import { takeConnectReturn } from '@/lib/launch';
@@ -284,10 +285,10 @@ export default function SettingsScreen() {
                     <PillButton variant="outline" onClick={() => (stale ? connect(c.key) : setDisconnectTarget(c.key))} disabled={busy === c.key}>
                       {busy === c.key ? '…' : stale ? 'Reconnect' : 'Disconnect'}
                     </PillButton>
-                  ) : paid ? (
+                  ) : paid || !flagOn('guardPlan') ? (
                     <PillButton onClick={() => connect(c.key)} disabled={busy === c.key} icon={<LinkIcon />} tooltip="Read-only">{busy === c.key ? 'Connecting…' : 'Connect'}</PillButton>
                   ) : (
-                    <PillButton variant="outline" onClick={() => router.push(billingHref())}>Upgrade to connect</PillButton>
+                    <PillButton variant="outline" onClick={() => router.push(upsellHref())}>Upgrade to connect</PillButton>
                   )}
                 </Row>
               );

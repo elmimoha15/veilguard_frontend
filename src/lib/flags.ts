@@ -1,8 +1,8 @@
 /**
  * Feature flags for the Launch Check repositioning. Older product pieces are
  * hidden, not deleted: turn one back on for everyone with
- * NEXT_PUBLIC_FLAGS=heatmap,monitoring (or `all`). Accounts that already pay for
- * Guard keep seeing them, so existing subscribers lose nothing.
+ * NEXT_PUBLIC_FLAGS=heatmap,monitoring (or `all`). They are off for every account,
+ * Guard and comp accounts included: the app is Launch Check first for everyone.
  */
 export type Flag = 'dashboardCharts' | 'heatmap' | 'progressHero' | 'monitoring' | 'alertsInbox' | 'zipUpload' | 'guardPlan';
 
@@ -12,7 +12,7 @@ export function parseFlags(raw: string | undefined): Set<string> {
 
 const ENABLED = parseFlags(process.env.NEXT_PUBLIC_FLAGS);
 
-/** True when the flag is on for everyone, or the account is on the Guard plan. */
-export function flagOn(flag: Flag, profile?: { plan?: string } | null, enabled: Set<string> = ENABLED): boolean {
-  return enabled.has('all') || enabled.has(flag) || profile?.plan === 'guard';
+/** True when the flag is turned on (for everyone) with NEXT_PUBLIC_FLAGS. */
+export function flagOn(flag: Flag, _profile?: { plan?: string } | null, enabled: Set<string> = ENABLED): boolean {
+  return enabled.has('all') || enabled.has(flag);
 }

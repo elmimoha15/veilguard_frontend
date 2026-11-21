@@ -1,5 +1,6 @@
 'use client';
 
+import { flagOn } from '@/lib/flags';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from './state';
@@ -7,7 +8,7 @@ import { SEV_META, SEV_COLOR, SEV_TINT, CONF_META, CONF_TINT } from './data';
 import { subscribeFinding, type BackendFinding } from '@/lib/scans';
 import { toUiFinding, GOOD_TO_HAVE_INTRO } from '@/lib/adapters';
 import { api } from '@/lib/api';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { SectionLabel, NewBadge, PillButton } from './primitives';
 
 export default function FindingDetailScreen() {
@@ -195,10 +196,12 @@ export default function FindingDetailScreen() {
             <div>
               <h3 className="text-ink font-medium text-[16px] tracking-[-0.01em]">Unlock the fix</h3>
               <p className="text-muted text-[14px] leading-[1.55] mt-[6px] max-w-[46ch] mx-auto">
-                You get the exact copy paste fix and a ready made AI prompt for this issue, plus every other fix and continuous monitoring.
+                {flagOn('guardPlan')
+                  ? 'You get the exact copy paste fix and a ready made AI prompt for this issue, plus every other fix and continuous monitoring.'
+                  : 'A Launch Check tries to break into your app and gives you one prompt for your AI tool that fixes everything it finds.'}
               </p>
             </div>
-            <PillButton onClick={() => router.push(billingHref())}>Upgrade to unlock</PillButton>
+            <PillButton onClick={() => router.push(upsellHref())}>{flagOn('guardPlan') ? 'Upgrade to unlock' : 'Get the fix with a Launch Check'}</PillButton>
           </div>
         </div>
       )}

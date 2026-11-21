@@ -8,7 +8,7 @@ import { flagOn } from '@/lib/flags';
 import { useApps, useMonitorEvents, repoDisplay } from '@/lib/hooks';
 import { deriveAlerts, countUnseen } from '@/lib/alerts';
 import { api } from '@/lib/api';
-import { checkUrl, billingHref } from '@/lib/url';
+import { checkUrl, upsellHref } from '@/lib/url';
 import { startFailure } from '@/lib/scanError';
 import { SUPPORT_MAILTO, LEGAL } from '@/content/site';
 import { RepoPicker } from './RepoPicker';
@@ -17,6 +17,8 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import Logo from '@/components/ui/Logo';
 import ActionButton, { ActionInner } from '@/components/ui/ActionButton';
 import { GradeChip } from './primitives';
+import { useMyLaunches, launchFor, useLaunchStep } from './LaunchHomeScreen';
+import type { LaunchCheck } from '@/lib/launch';
 import ScanUsage from './ScanUsage';
 import type { Grade } from './data';
 
@@ -40,14 +42,14 @@ function AvatarChip({ photoURL, initials }: { photoURL?: string | null; initials
 type NavId = 'dashboard' | 'apps' | 'alerts';
 
 const CRUMB: Record<string, string> = {
-  dashboard: 'Overview',
+  dashboard: 'Launch Check',
   apps: 'My apps',
   app: 'App',
   findings: 'Findings',
   finding: 'Finding',
   monitoring: 'Monitoring',
   alerts: 'Alerts',
-  billing: 'Billing',
+  billing: 'Purchases',
   settings: 'Settings',
   empty: 'All clear',
   feedback: 'Feedback',
@@ -87,7 +89,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const paid = isPaid(profile);
 
   const seg = pathname.replace(/^\//, '').split('/')[0];
-  const crumb = seg === 'app' ? (activeSite ?? 'App') : (CRUMB[seg] ?? 'Overview');
+  const crumb = seg === 'app' ? (activeSite ?? 'App') : (CRUMB[seg] ?? 'Launch Check');
   const isActive = (id: string) => pathname === `/${id}` || (id === 'apps' && pathname === '/app');
   // The sidebar badge = UNSEEN alerts (changes since the user last opened Alerts),
   // from the same feed the Alerts page renders, so the number always matches.
@@ -95,10 +97,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const go = (path: string) => { setMobileNav(false); router.push(path); };
   const openApp = (key: string, host: string) => { setActiveSite(host); go('/app?key=' + encodeURIComponent(key)); };
+  // An app with a Launch Check opens it; others open the app page (which offers one).
+  const openSideApp = (a: (typeof apps)[number]) => {
+    const l = launchFor(a, launches);
+    if (l) go(`/launch?app=${encodeURIComponent(l.appId)}`);
+    else openApp(a.key, a.host);
+  };
   const doLogout = async () => { setMobileNav(false); await logout(); router.replace('/login'); };
   const closeModal = () => setModal(null);
 
   const sideApps = apps;
+  const launches = useMyLaunches();
   const critCount = (a: (typeof apps)[number]) => (a.latest?.counts?.critical ?? 0) + (a.latest?.counts?.high ?? 0);
   const initials = (profile?.email || user?.email || '?').slice(0, 2).toUpperCase();
 
@@ -110,7 +119,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     setStarting(false);
     if (!res.ok || !res.data.scanId) {
       if (res.data.error) console.error('[url scan] start failed:', res.data.error);
-      if (res.data.code === 'E_SCAN_LIMIT') { toast(res.data.error || 'You’ve used all your scans this month.', '#D97706'); closeModal(); if (!paid) go(billingHref()); }
+      if (res.data.code === 'E_SCAN_LIMIT') { toast(res.data.error || 'You’ve used all your scans this month.', '#D97706'); closeModal(); if (!paid) go(upsellHref()); }
       else toast(startFailure(res.status, res.data).message, '#DC2626');
       return;
     }
@@ -123,7 +132,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const r = await api.createDeepScan({ githubRepo: fullName });
     if (!r.ok || !r.data.scanId) {
       if (r.data.error) console.error('[deep scan] start failed:', r.data.error);
-      if (r.data.code === 'E_SCAN_LIMIT') { toast(r.data.error || 'You’ve used all your scans this month.', '#D97706'); setRepoOpen(false); if (!paid) go(billingHref()); }
+      if (r.data.code === 'E_SCAN_LIMIT') { toast(r.data.error || 'You’ve used all your scans this month.', '#D97706'); setRepoOpen(false); if (!paid) go(upsellHref()); }
       else if (r.status === 409) { toast('Your GitHub connection needs refreshing, reconnect it in Settings, then try again.', '#DC2626'); setRepoOpen(false); go('/settings'); }
       else if (r.status === 502) { toast('We couldn’t verify that repo with GitHub. Give it a moment and try again.', '#DC2626'); }
       else toast(startFailure(r.status, r.data).message, '#DC2626');
@@ -139,7 +148,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const r = await api.uploadFolderScan(zip, name, onProgress);
     if (!r.ok || !r.data.scanId) {
       if (r.data.error) console.error('[upload scan] start failed:', r.data.error);
-      if (r.status === 402) { toast(r.data.error || 'Folder upload is a Guard feature, upgrade to scan uploaded code.', '#D97706'); setUploadOpen(false); go(billingHref()); }
+      if (r.status === 402) { toast(r.data.error || 'Folder upload is a Guard feature, upgrade to scan uploaded code.', '#D97706'); setUploadOpen(false); go(upsellHref()); }
       else if (r.data.code === 'E_SCAN_LIMIT') { toast(r.data.error || 'You’ve used all your scans this month.', '#D97706'); setUploadOpen(false); }
       else if (r.status === 413) { toast(r.data.error || 'That upload is too large.', '#DC2626'); }
       else if (r.status === 400) { toast(r.data.error || 'We couldn’t open that zip. Try re-zipping your project folder, or just drop the folder itself, and upload again.', '#DC2626'); }
@@ -153,11 +162,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   };
 
   const openUpload = () => {
-    if (!paid) { toast('Folder upload is a Pro feature, upgrade to scan uploaded code.', '#D97706'); closeModal(); go(billingHref()); return; }
+    if (!paid) { toast('Folder upload is a Pro feature, upgrade to scan uploaded code.', '#D97706'); closeModal(); go(upsellHref()); return; }
     closeModal(); setUploadOpen(true);
   };
   const openDeep = () => {
-    if (!paid) { toast('Deep scan is a Pro feature, upgrade to scan your connected code.', '#D97706'); closeModal(); go(billingHref()); return; }
+    if (!paid) { toast('Deep scan is a Pro feature, upgrade to scan your connected code.', '#D97706'); closeModal(); go(upsellHref()); return; }
     closeModal(); setRepoOpen(true);
   };
   const onAlerts = () => go('/alerts');
@@ -170,7 +179,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Logo size={24} />
       </div>
 
-      <SideNavRow icon="dashboard" label="Overview" active={isActive('dashboard')} onClick={() => go('/dashboard')} />
+      <SideNavRow icon="dashboard" label="Launch Check" active={isActive('dashboard') || isActive('launch')} onClick={() => go('/dashboard')} />
       <SideNavRow icon="apps" label="My apps" active={isActive('apps')} count={apps.length} onClick={() => go('/apps')} />
       {flagOn('alertsInbox', profile) && <SideNavRow icon="alerts" label="Alerts" active={isActive('alerts')} count={alertCount} onClick={onAlerts} />}
 
@@ -180,13 +189,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         {sideApps.slice(0, 3).map((a) => (
           <button
             key={a.key}
-            onClick={() => openApp(a.key, a.host)}
+            onClick={() => openSideApp(a)}
             className="vg-nav flex items-center gap-[9px] w-full rounded-[8px] px-[10px] py-[7px] text-left text-[14px] cursor-pointer"
             style={{ color: '#525252', fontWeight: 500 }}
           >
             <GradeChip grade={a.grade as Grade | undefined} />
             <span className="flex-1 truncate">{repoDisplay(a.name)}</span>
-            {critCount(a) > 0 && <span className="text-[12.5px] tnum" style={{ color: '#DC2626' }}>{critCount(a)}</span>}
+            {launchFor(a, launches) ? <SideStep l={launchFor(a, launches)} /> : critCount(a) > 0 && <span className="text-[12.5px] tnum" style={{ color: '#DC2626' }}>{critCount(a)}</span>}
           </button>
         ))}
         {sideApps.length > 3 && (
@@ -206,7 +215,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Account */}
       <div className="text-[13px] px-[10px] pt-[20px] pb-2" style={{ color: '#A3A3A3' }}>Account</div>
-      <SideNavRow icon="billing" label="Billing" active={isActive('billing')} onClick={() => go('/billing')} />
+      <SideNavRow icon="billing" label="Purchases" active={isActive('billing')} onClick={() => go('/billing')} />
       <SideNavRow icon="settings" label="Settings" active={isActive('settings')} onClick={() => go('/settings')} />
 
       {/* Footer, user info + log out */}
@@ -341,4 +350,11 @@ function ModalOverlay({ children, onClose, label }: { children: React.ReactNode;
       </div>
     </div>
   );
+}
+
+/** A Launch Check step in the sidebar: a small dot, red when it needs the owner. */
+function SideStep({ l }: { l: LaunchCheck | undefined }) {
+  const step = useLaunchStep(l);
+  const color = step.tone === 'attention' ? '#DC2626' : step.tone === 'done' ? '#16A34A' : step.tone === 'busy' ? '#D97706' : '#A3A3A3';
+  return <span title={step.label} aria-label={step.label} className="w-[7px] h-[7px] rounded-full shrink-0" style={{ background: color }} />;
 }

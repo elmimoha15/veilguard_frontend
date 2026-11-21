@@ -1,6 +1,6 @@
 'use client';
 
-import { doc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from './firebase';
 
 /**
@@ -88,6 +88,37 @@ export function subscribeRun(uid: string, appId: string, scanId: string, cb: (r:
     (snap) => cb(snap.exists() ? (snap.data() as LaunchRun) : null),
     () => cb(null),
   );
+}
+
+/** Every Launch Check the signed-in user has (rules allow listing only their own). */
+export function subscribeMyLaunches(uid: string, cb: (ls: LaunchCheck[]) => void): () => void {
+  return onSnapshot(
+    query(collection(db(), 'launchChecks'), where('uid', '==', uid)),
+    (snap) => cb(snap.docs.map((d) => d.data() as LaunchCheck)),
+    () => cb([]),
+  );
+}
+
+export type StepTone = 'todo' | 'attention' | 'busy' | 'done';
+export interface LaunchStep { label: string; tone: StepTone }
+
+/**
+ * Where one app's Launch Check stands, in a few plain words. Shared by the
+ * Launch Check home and the sidebar so both always say the same thing.
+ */
+export function launchStep(l: LaunchCheck | null | undefined, run?: LaunchRun | null): LaunchStep {
+  if (!l || !l.eligible) return { label: 'Connect your app', tone: 'todo' };
+  if (l.entitlement?.status === 'refunded') return { label: 'Refunded', tone: 'todo' };
+  if (!l.entitlement) return { label: 'Ready to start', tone: 'todo' };
+  if (l.lastRun?.status === 'running') return { label: 'Testing now', tone: 'busy' };
+  if (!l.lastRun) return { label: 'Ready to test', tone: 'todo' };
+  if (l.lastRun.status === 'error') return { label: 'The last test did not finish', tone: 'attention' };
+  if (l.allClearAt) return { label: `All clear, tested on ${fmtDay(l.allClearAt)}`, tone: 'done' };
+  if (!run) return { label: 'Tested', tone: 'busy' };
+  if (run.needsChoice.length > 0) return { label: 'One quick question', tone: 'attention' };
+  const open = run.proofs.filter((p) => p.publicByChoice !== true).length + run.issues.length;
+  if (open > 0) return { label: `${open} problem${open === 1 ? '' : 's'} found`, tone: 'attention' };
+  return { label: `Tested on ${fmtDay(run.testedAt)}`, tone: 'done' };
 }
 
 export const TOOL_LABEL: Record<string, string> = {

@@ -1,3 +1,4 @@
+import { flagOn } from './flags';
 /**
  * The client-side "URL checker": validate a pasted app URL before scanning.
  * Mirrors the backend's public-target guard (http/https only, no localhost /
@@ -64,6 +65,14 @@ export async function probeReachable(url: string, timeoutMs = 6000): Promise<boo
  * after checkout the user is returned to where they clicked upgrade. Captures
  * `window.location` at call time (client-only).
  */
+/**
+ * Where an "unlock the fix" button goes: the Launch Check home (the fix comes
+ * from a Launch Check), or Billing only while the old Guard plan is switched on.
+ */
+export function upsellHref(): string {
+  return flagOn('guardPlan') ? billingHref() : '/dashboard';
+}
+
 export function billingHref(): string {
   if (typeof window === 'undefined') return '/billing';
   const cur = window.location.pathname + window.location.search;

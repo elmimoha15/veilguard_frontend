@@ -12,6 +12,8 @@ const FILES = [
   'src/components/sections/FinalCta.tsx',
   'src/components/app/ResultsScreen.tsx',
   'src/components/app/ScanResultScreen.tsx',
+  'src/components/app/LaunchHomeScreen.tsx',
+  'src/components/app/FindingDetailScreen.tsx',
 ];
 
 /** Visible copy only: JSX text and string literals, without code comments. */
@@ -52,11 +54,32 @@ describe('feature flags', () => {
     expect([...parseFlags(' heatmap, monitoring ,')]).toEqual(['heatmap', 'monitoring']);
     expect(parseFlags(undefined).size).toBe(0);
   });
-  it('off by default, on by env, on for Guard accounts', () => {
+  it('off by default and on only by env, for every account', () => {
     expect(flagOn('heatmap', null, new Set())).toBe(false);
     expect(flagOn('heatmap', { plan: 'free' }, new Set())).toBe(false);
     expect(flagOn('heatmap', null, new Set(['heatmap']))).toBe(true);
     expect(flagOn('monitoring', null, new Set(['all']))).toBe(true);
-    expect(flagOn('monitoring', { plan: 'guard' }, new Set())).toBe(true);
+    // Guard and comp accounts see the Launch Check app too.
+    expect(flagOn('monitoring', { plan: 'guard' }, new Set())).toBe(false);
+  });
+});
+
+describe('Launch Check step labels', () => {
+  const base = { uid: 'u', appId: 'a', appName: 'Shop', appUrl: 'https://shop.example.com', backend: 'supabase' as const, connections: {}, ineligibleReason: null, checkedAt: null, consentId: 'c', tool: 'lovable', publicByChoice: {}, firstRunScanId: null, lastRunScanId: null, runs: 0, runsByDay: { date: '', count: 0 }, allClearAt: null };
+  const paid = { status: 'active' as const, source: 'polar', purchasedAt: '2026-11-01T00:00:00Z', recheckUntil: '2026-12-01T00:00:00Z' };
+  const run = (over: Partial<import('./launch').LaunchRun> = {}) => ({ scanId: 's', kind: 'first' as const, testedAt: '2026-11-02T00:00:00Z', tested: { database: true, code: true, outside: true }, proofs: [], issues: [], needsChoice: [], prompt: null, promptTool: null, promptHash: null, manualSteps: [], status: null, publicTables: [], ownerDismissed: [], allClear: false, ...over });
+  it('walks the steps in order, in plain words', async () => {
+    const { launchStep } = await import('./launch');
+    expect(launchStep(null).label).toBe('Connect your app');
+    expect(launchStep({ ...base, eligible: false, entitlement: null, lastRun: null }).label).toBe('Connect your app');
+    expect(launchStep({ ...base, eligible: true, entitlement: null, lastRun: null }).label).toBe('Ready to start');
+    expect(launchStep({ ...base, eligible: true, entitlement: paid, lastRun: null }).label).toBe('Ready to test');
+    expect(launchStep({ ...base, eligible: true, entitlement: paid, lastRun: { scanId: 's', status: 'running', at: '' } }).label).toBe('Testing now');
+    const done = { ...base, eligible: true, entitlement: paid, lastRun: { scanId: 's', status: 'done' as const, at: '' } };
+    expect(launchStep(done, run({ needsChoice: ['orders'] })).label).toBe('One quick question');
+    const proof = { key: 't', table: 'orders', kind: 'table' as const, sentence: '', count: 3, approximate: false, empty: false, personal: true, personalHints: [], publicByChoice: false };
+    expect(launchStep(done, run({ proofs: [proof, { ...proof, publicByChoice: true }] })).label).toBe('1 problem found');
+    expect(launchStep({ ...done, allClearAt: '2026-11-03T12:00:00Z' }).label).toMatch(/^All clear, tested on November 3, 2026$/);
+    for (const l of ['Connect your app', 'Ready to start', 'One quick question']) expect(l).not.toMatch(/[—–]|secure|safe/i);
   });
 });

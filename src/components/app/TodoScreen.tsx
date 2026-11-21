@@ -8,7 +8,7 @@ import { toUiFinding, type UiFinding, activeFindings, GOOD_TO_HAVE_INTRO } from 
 import { useAuth, isPaid } from '@/lib/auth';
 import { useApp } from './state';
 import { api } from '@/lib/api';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { EmptyState } from './EmptyState';
 import { PillButton, Card, ProgressBar, SeverityText } from './primitives';
 
@@ -65,7 +65,7 @@ export default function TodoScreen({ app, initialScanId }: { app: App; initialSc
   const promptCache = useRef<Map<string, string>>(new Map());
   const copyAllFixes = async () => {
     if (!scanId) return;
-    if (!paid) { toast('Copy-all-fixes is a Guard feature, upgrade to unlock.', '#E0932F'); router.push(billingHref()); return; }
+    if (!paid) { toast('Copy-all-fixes is a Guard feature, upgrade to unlock.', '#E0932F'); router.push(upsellHref()); return; }
     const flash = async (prompt: string) => {
       try { await navigator.clipboard.writeText(prompt); setCopied(true); setTimeout(() => setCopied(false), 1500); }
       catch { toast('Could not copy, try again', '#DC2626'); }
@@ -187,7 +187,7 @@ export default function TodoScreen({ app, initialScanId }: { app: App; initialSc
               <div className="text-[15px] font-medium text-ink">Unlock the other {lockedOpen.length} task{lockedOpen.length === 1 ? '' : 's'} + every fix</div>
               <div className="text-[13px] mt-[1px]" style={{ color: '#737373' }}>Guard shows every task, the exact fix and an AI prompt for each, plus copy all fixes.</div>
             </div>
-            <PillButton onClick={() => router.push(billingHref())} className="shrink-0">Upgrade to Guard</PillButton>
+            <PillButton onClick={() => router.push(upsellHref())} className="shrink-0">Upgrade to Guard</PillButton>
           </div>
         )}
       </Card>

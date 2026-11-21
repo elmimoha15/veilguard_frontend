@@ -8,7 +8,7 @@ import { toUiFinding, toUiCounts, activeFindings } from '@/lib/adapters';
 import { scanLabel, repoDisplay, useApps } from '@/lib/hooks';
 import { api } from '@/lib/api';
 import { useAuth, isPaid } from '@/lib/auth';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { useApp } from './state';
 import { scanFailure, startFailure, SUPPORT_LINK, type ScanKind } from '@/lib/scanError';
 import { type Grade } from './data';
@@ -183,7 +183,7 @@ export default function ScanResultScreen() {
         paid={paid}
         onViewFix={(f) => router.push(`/finding?scan=${scanId}&id=${f.id}`)}
         onSeeAll={openFindings}
-        onUpgrade={() => router.push(billingHref())}
+        onUpgrade={() => router.push(upsellHref())}
       />
 
       {/* Extra hardening (e.g. security headers), collapsed below the real issues. */}

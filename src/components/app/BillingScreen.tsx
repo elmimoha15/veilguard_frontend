@@ -2,12 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth, ensureFreshLogin } from '@/lib/auth';
 import { api, type Txn } from '@/lib/api';
 import { Card, SectionLabel, PageHeading, PillButton } from './primitives';
 import ActionButton from '@/components/ui/ActionButton';
+import { flagOn } from '@/lib/flags';
+import { useApps } from '@/lib/hooks';
+import { fmtDay } from '@/lib/launch';
+import { useMyLaunches } from './LaunchHomeScreen';
 
 const BoltIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>;
 const CardIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="6" width="18" height="12" rx="2.2" stroke="currentColor" strokeWidth="1.7" /><path d="M3 10h18" stroke="currentColor" strokeWidth="1.7" /></svg>;
@@ -56,6 +61,10 @@ export default function BillingScreen() {
   const plan = profile?.plan ?? 'free';
   const isGuard = plan === 'guard';
   const canceling = !!profile?.cancelAtPeriodEnd;
+  // The old Guard plan shows only to someone really paying for it (set by the
+  // Polar webhook), so they can still manage or cancel it; comp accounts never.
+  const payingGuard = isGuard && !!profile?.status && !!profile?.currentPeriodEnd;
+  const showGuard = payingGuard || flagOn('guardPlan');
 
   const [busy, setBusy] = useState<'checkout' | 'portal' | 'cancel' | 'resume' | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -125,8 +134,10 @@ export default function BillingScreen() {
 
   return (
     <div className="vg-fade">
-      <PageHeading title="Billing" subtitle="Your plan, payment method and invoices." />
+      <PageHeading title="Purchases" subtitle="Your Launch Checks, one time per app." />
+      <LaunchPurchases />
 
+      {showGuard && (<>
       {/* current plan */}
       <Card flat className="pb-7 border-b border-border">
         <div className="flex flex-wrap gap-5 items-start justify-between">
@@ -222,6 +233,8 @@ export default function BillingScreen() {
         </Card>
       )}
 
+      </>)}
+
       {/* cancel modal, handoff copy */}
       {confirmOpen && typeof document !== 'undefined' && createPortal(
         <div onClick={() => busy !== 'cancel' && setConfirmOpen(false)} className="fixed inset-0 z-[300] flex items-center justify-center p-6 vg-fade" style={{ background: 'rgba(10,10,10,.4)' }}>
@@ -256,3 +269,41 @@ export default function BillingScreen() {
     </div>
   );
 }
+
+/** Every Launch Check on this account, newest first. */
+function LaunchPurchases() {
+  const launches = useMyLaunches();
+  const { apps } = useApps();
+  const bought = [...launches.values()]
+    .filter((l) => !!l.entitlement)
+    .sort((a, b) => (a.entitlement!.purchasedAt < b.entitlement!.purchasedAt ? 1 : -1));
+  const nameOf = (appId: string, fallback: string) => apps.find((a) => a.key === appId)?.name ?? fallback;
+  return (
+    <Card flat className="pb-7 border-b border-border">
+      <SectionLabel>Your Launch Checks</SectionLabel>
+      {bought.length === 0 ? (
+        <p className="text-[14px] mt-[10px]" style={{ color: '#737373' }}>
+          No Launch Checks yet. Each one is $39 once for an app, with 30 days of Check my fix.
+        </p>
+      ) : (
+        <div className="flex flex-col mt-[10px]">
+          {bought.map((l) => {
+            const e = l.entitlement!;
+            const included = e.source === 'comp';
+            const status = e.status === 'refunded' ? 'Refunded' : `Checks until ${fmtDay(e.recheckUntil)}`;
+            return (
+              <Link key={l.appId} href={`/launch?app=${encodeURIComponent(l.appId)}`} className="flex items-center gap-4 py-[14px] border-b border-border last:border-b-0 flex-wrap vg-nav rounded-[8px] px-[6px]">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[15px] font-medium truncate">{nameOf(l.appId, l.appName)}</div>
+                  <div className="text-[12.5px]" style={{ color: '#A3A3A3' }}>{included ? 'Included with your account' : `$39 one time, bought ${fmtDay(e.purchasedAt)}`}</div>
+                </div>
+                <span className="text-[13px] font-medium" style={{ color: e.status === 'refunded' ? '#B91C1C' : '#525252' }}>{status}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </Card>
+  );
+}
+

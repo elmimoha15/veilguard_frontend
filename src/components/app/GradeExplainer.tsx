@@ -1,5 +1,6 @@
 'use client';
 
+import { flagOn } from '@/lib/flags';
 import { Card, SeverityText } from './primitives';
 import { type Grade } from './data';
 import type { UiFinding } from '@/lib/adapters';
@@ -138,14 +139,14 @@ export default function GradeExplainer({
             </div>
             <span className="shrink-0 self-center inline-flex items-center gap-[6px] text-[12.5px] font-semibold text-ink">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.8" /></svg>
-              Guard
+              {flagOn('guardPlan') ? 'Guard' : 'Launch Check'}
             </span>
           </div>
         ))}
       </div>
       {lockedAttn.length > 0 ? (
         <button onClick={onUpgrade} className="mt-[10px] vg-press cursor-pointer text-[13px] font-medium text-ink hover:opacity-70 transition-opacity">
-          Unlock the other {lockedAttn.length} with Guard
+          {flagOn('guardPlan') ? `Unlock the other ${lockedAttn.length} with Guard` : `See the other ${lockedAttn.length} with a Launch Check`}
         </button>
       ) : onSeeAll && (
         <button onClick={onSeeAll} className="mt-[10px] vg-press cursor-pointer text-[13px] font-medium text-muted hover:text-ink transition-colors">See what to do</button>

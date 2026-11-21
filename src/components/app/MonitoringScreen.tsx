@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth, isPaid } from '@/lib/auth';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { useMonitorEvents, GRADE_TINT, scanLabel, repoDisplay, type App } from '@/lib/hooks';
 import { setAppMonitoring, openFindingKeysByApp, type Cadence, type AppMonitoring, type ScanDoc, type AppRecord } from '@/lib/scans';
 import { api } from '@/lib/api';
@@ -50,7 +50,7 @@ export default function MonitoringScreen({ app, records }: { app: App; records: 
   const hasConfig = !!active.monitoring;
   const hasRepo = !!active.githubRepo;
   const startConfigure = () => {
-    if (!paid) { toast('Monitoring is a Pro feature, upgrade to enable auto re-scans.', '#E0932F'); router.push(billingHref()); return; }
+    if (!paid) { toast('Monitoring is a Pro feature, upgrade to enable auto re-scans.', '#E0932F'); router.push(upsellHref()); return; }
     setConfiguring(true);
   };
 
@@ -70,7 +70,7 @@ export default function MonitoringScreen({ app, records }: { app: App; records: 
     return true;
   };
   const openRepoPicker = () => {
-    if (!paid) { toast('Monitoring is a Pro feature, upgrade to enable auto re-scans.', '#E0932F'); router.push(billingHref()); return; }
+    if (!paid) { toast('Monitoring is a Pro feature, upgrade to enable auto re-scans.', '#E0932F'); router.push(upsellHref()); return; }
     setRepoOpen(true);
   };
 
@@ -92,7 +92,7 @@ export default function MonitoringScreen({ app, records }: { app: App; records: 
   };
 
   const pickCadence = async (c: Cadence) => {
-    if (!paid) { toast('Monitoring is a Pro feature, upgrade to enable auto re-scans.', '#E0932F'); router.push(billingHref()); return; }
+    if (!paid) { toast('Monitoring is a Pro feature, upgrade to enable auto re-scans.', '#E0932F'); router.push(upsellHref()); return; }
     if (c === 'push' && !active?.githubRepo) { toast('Connect a repo to scan on every push', '#E0932F'); return; }
     const ok = await save({ cadence: c });
     if (ok) toast(c === 'off' ? 'Monitoring turned off' : 'Monitoring schedule saved', '#1F9D57');
@@ -129,7 +129,7 @@ export default function MonitoringScreen({ app, records }: { app: App; records: 
                 <div className="font-semibold text-[15px]">Monitoring is a Pro feature</div>
                 <div className="text-[13.5px] text-muted">Upgrade to auto re-scan this app and get alerted when a new hole appears.</div>
               </div>
-              <button onClick={() => router.push(billingHref())} className="vg-press cursor-pointer shrink-0 rounded-[10px] px-[14px] py-2 text-[14px] font-medium bg-ink text-white">Upgrade</button>
+              <button onClick={() => router.push(upsellHref())} className="vg-press cursor-pointer shrink-0 rounded-[10px] px-[14px] py-2 text-[14px] font-medium bg-ink text-white">Upgrade</button>
             </div>
           )}
 

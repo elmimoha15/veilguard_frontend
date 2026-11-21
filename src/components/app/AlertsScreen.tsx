@@ -6,7 +6,7 @@ import { useApp, ALERTS_SEEN_KEY } from './state';
 import { useAuth, isPaid } from '@/lib/auth';
 import { useApps, useMonitorEvents, timeAgo } from '@/lib/hooks';
 import { deriveAlerts, type AlertItem, type AlertKind } from '@/lib/alerts';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { PageHeading, Card, PillButton, SeverityChip, NewBadge } from './primitives';
 import { EmptyState } from './EmptyState';
 import { SEV_COLOR, sevFromRaw } from './data';
@@ -55,7 +55,7 @@ export default function AlertsScreen() {
             appears, you only hear from us when something changes.
           </p>
           <div className="flex justify-center mt-5">
-            <PillButton onClick={() => router.push(billingHref())} icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>} tooltip="$19/mo">Upgrade to Guard</PillButton>
+            <PillButton onClick={() => router.push(upsellHref())} icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>} tooltip="$19/mo">Upgrade to Guard</PillButton>
           </div>
         </Card>
       </div>

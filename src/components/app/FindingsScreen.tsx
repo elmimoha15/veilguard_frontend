@@ -1,5 +1,6 @@
 'use client';
 
+import { flagOn } from '@/lib/flags';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { type App } from '@/lib/hooks';
@@ -8,7 +9,7 @@ import { toUiFinding, activeFindings, type UiFinding } from '@/lib/adapters';
 import { api } from '@/lib/api';
 import { useApp } from './state';
 import { useAuth, isPaid } from '@/lib/auth';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import DeepScanHints from './DeepScanHints';
 import PassedChecks from './PassedChecks';
 import ScanNotes from './ScanNotes';
@@ -170,10 +171,10 @@ export default function FindingsScreen({ app, initialScanId, onWhatToDo }: { app
           {lockedRows.length > 0 && (
             <div className="mt-5 pt-5 flex items-center justify-between gap-4 flex-wrap" style={{ borderTop: '1px solid var(--color-hairline)' }}>
               <div className="min-w-0">
-                <div className="text-[15px] font-medium text-ink">Unlock the other {lockedRows.length} finding{lockedRows.length === 1 ? '' : 's'} + every fix</div>
-                <div className="text-[13px] mt-[1px]" style={{ color: '#737373' }}>Guard shows every finding, the exact fix and an AI prompt for each, plus monitoring.</div>
+                <div className="text-[15px] font-medium text-ink">See the other {lockedRows.length} finding{lockedRows.length === 1 ? '' : 's'} and get the fix</div>
+                <div className="text-[13px] mt-[1px]" style={{ color: '#737373' }}>{flagOn('guardPlan') ? 'Guard shows every finding, the exact fix and an AI prompt for each, plus monitoring.' : 'A Launch Check tries to break in, shows every problem it finds, and gives you one prompt that fixes them.'}</div>
               </div>
-              <PillButton onClick={() => router.push(billingHref())} className="shrink-0">Upgrade to Guard</PillButton>
+              <PillButton onClick={() => router.push(upsellHref())} className="shrink-0">{flagOn('guardPlan') ? 'Upgrade to Guard' : 'Get the fix with a Launch Check'}</PillButton>
             </div>
           )}
         </Card>

@@ -8,7 +8,7 @@ import { getFindings, type ScanDoc } from '@/lib/scans';
 import { toUiFinding, isFixFirst, type UiSev, type UiFinding, activeFindings } from '@/lib/adapters';
 import { api } from '@/lib/api';
 import { startFailure } from '@/lib/scanError';
-import { billingHref } from '@/lib/url';
+import { upsellHref } from '@/lib/url';
 import { SEV_COLOR, type Grade } from './data';
 import { Card, PageHeading, PillButton, Segmented, AreaTrend, Donut, Sparkline, ProgressBar, GradeSquare, SeverityChip, Heatmap } from './primitives';
 import { useAuth, isPaid } from '@/lib/auth';
@@ -242,7 +242,7 @@ export default function DashboardScreen() {
     if (res.data.error) console.error('[dashboard] re-scan start failed:', res.data.error);
     const f = startFailure(res.status, res.data);
     toast(f.message, f.quota ? '#D97706' : f.tone === 'user' && !f.upsell ? '#E0932F' : '#DC2626');
-    if (f.upsell && !paid) router.push(billingHref());
+    if (f.upsell && !paid) router.push(upsellHref());
   };
 
   // recent fixes (real, from monitor events)

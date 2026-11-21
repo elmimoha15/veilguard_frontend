@@ -331,6 +331,24 @@ export function upsertApp(records: AppRecord[], patch: { url?: string; githubRep
 }
 
 /**
+ * The registry id for an app, saving it first when it is only derived from its
+ * scans (a Launch Check needs a saved app). Null when it could not be saved.
+ */
+export async function ensureAppId(
+  uid: string,
+  records: AppRecord[],
+  app: { url?: string; githubRepo?: string; name?: string; host?: string },
+): Promise<string | null> {
+  const match = (rs: AppRecord[]) =>
+    rs.find((r) => (!!app.url && !!r.url && hostOf(r.url) === hostOf(app.url)) || (!!app.githubRepo && r.githubRepo === app.githubRepo));
+  const found = match(records);
+  if (found) return found.id;
+  const next = upsertApp(records, { url: app.url, githubRepo: app.githubRepo, name: app.name });
+  await saveApps(uid, next).catch(() => {});
+  return match(next)?.id ?? null;
+}
+
+/**
  * Set an app's monitoring config, creating/linking its registry entry first if
  * needed (so monitoring works even for a derived, not-yet-saved app). The backend
  * scheduler/webhook read exactly this `monitoring` field.
