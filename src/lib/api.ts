@@ -334,7 +334,7 @@ export const api = {
     call<{ ok?: boolean; error?: string }>('POST', '/launch/consent', { body: { appId, ownsApp: true, authorizeTesting: true, textVersion }, auth: 'required' }),
   /** One-time Polar checkout → { url }. The webhook grants; never this call. */
   launchCheckout: (appId: string, next?: string) =>
-    call<{ url?: string; error?: string }>('POST', '/launch/checkout', { body: { appId, next }, auth: 'required' }),
+    call<{ url?: string; granted?: boolean; error?: string }>('POST', '/launch/checkout', { body: { appId, next }, auth: 'required' }),
   launchRun: (appId: string) =>
     call<{ scanId?: string; kind?: string; error?: string; code?: string }>('POST', '/launch/run', { body: { appId }, auth: 'required' }),
   launchTool: (appId: string, tool: string) =>

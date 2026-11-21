@@ -169,6 +169,8 @@ export default function LaunchScreen() {
     const r = await api.launchCheckout(appId, `/launch?app=${encodeURIComponent(appId)}`);
     if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
     setBusy(null);
+    // Owner/testing accounts are granted straight away (no checkout).
+    if (r.ok && r.data.granted) { toast('Launch Check added to your account', GREEN); return; }
     toast(r.status === 503 ? 'Checkout is not available right now, try again shortly' : r.data.error || 'Could not open checkout, try again', RED);
   };
 
