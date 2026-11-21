@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from './state';
 import { useAuth } from '@/lib/auth';
@@ -17,6 +17,7 @@ import {
   testedList,
   fmtDay,
   TOOL_LABEL,
+  type Backend,
   type LaunchCheck,
   type LaunchInfo,
   type LaunchRun,
@@ -114,6 +115,15 @@ export default function LaunchScreen() {
   const scan = scanState.id === runId ? scanState.scan : null;
 
   const [busy, setBusy] = useState<string | null>(null);
+
+  // Paid and never tested: start the test right away, no extra button.
+  const autoStarted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!appId || !launch || autoStarted.current === appId) return;
+    if (launch.entitlement?.status !== 'active' || launch.lastRun || (launch.runs ?? 0) > 0) return;
+    autoStarted.current = appId;
+    void api.launchRun(appId);
+  }, [appId, launch]);
   const [now] = useState(() => Date.now());
   const [agree, setAgree] = useState(false);
   const [choices, setChoices] = useState<Record<string, boolean>>({});
@@ -240,23 +250,32 @@ export default function LaunchScreen() {
         {/* 1. Connect */}
         <Step n={1} title="Connect your app" done={!!launch?.eligible}>
           {launch?.eligible ? (
-            <p>We can test this app. {launch.backend === 'firebase' || launch.connections?.supabaseRepoRef ? 'Your connected GitHub repo confirms it is yours.' : 'Your connected Supabase project confirms it is yours.'}</p>
+            <p>We can test this app. {launch.backend === 'supabase' && !launch.connections?.supabaseRepoRef ? 'Your connected Supabase project shows it is yours.' : 'Your connected GitHub code shows it is yours.'}</p>
           ) : (
             <div className="space-y-4">
-              <p>
-                Connect the backend your app uses, with one click. It shows us the app is yours and lets us test it.
-                {launch?.checkedAt ? <> <span style={{ color: '#92400E' }}>{ineligibleText(launch.ineligibleReason, launch.backend)}</span></> : null}
-              </p>
+              <p>{connectIntro(launch?.backend ?? null)}</p>
+              {launch?.checkedAt && launch.ineligibleReason && launch.ineligibleReason !== 'not_connected' && (
+                <p style={{ color: '#92400E' }}>{ineligibleText(launch.ineligibleReason, launch.backend)}</p>
+              )}
               <div className="flex gap-[10px] flex-wrap">
-                <PillButton variant={launch?.backend === 'firebase' ? 'outline' : 'primary'} onClick={() => void connect('supabase')} disabled={!!busy}>
-                  {busy === 'connect-supabase' ? 'Connecting…' : conns.supabase ? 'Reconnect Supabase' : 'Connect Supabase'}
-                </PillButton>
-                <PillButton variant={launch?.backend === 'firebase' ? 'primary' : 'outline'} onClick={() => void connect('github')} disabled={!!busy}>
-                  {busy === 'connect-github' ? 'Connecting…' : conns.github ? 'Reconnect GitHub' : 'Connect GitHub'}
-                </PillButton>
+                {launch?.backend === 'supabase' ? (
+                  <PillButton onClick={() => void connect('supabase')} disabled={!!busy}>
+                    {busy === 'connect-supabase' ? 'Connecting…' : conns.supabase ? 'Reconnect Supabase' : 'Connect Supabase'}
+                  </PillButton>
+                ) : (
+                  <PillButton onClick={() => void connect('github')} disabled={!!busy}>
+                    {busy === 'connect-github' ? 'Connecting…' : conns.github ? 'Reconnect GitHub' : 'Connect GitHub'}
+                  </PillButton>
+                )}
                 <PillButton variant="outline" onClick={() => void prepare(appId)} disabled={preparing}>{preparing ? 'Checking…' : 'Check again'}</PillButton>
               </div>
-              <p className="text-[12.5px]" style={{ color: '#A3A3A3' }}>On Supabase, connect Supabase. Built with Lovable Cloud, connect the GitHub repo. On Firebase, connect the GitHub repo with the app code. Read only.</p>
+              {launch?.backend === 'supabase' && (
+                <p className="text-[13px]" style={{ color: '#737373' }}>
+                  Built with Lovable Cloud? You cannot connect Supabase there, so{' '}
+                  <button onClick={() => void connect('github')} disabled={!!busy} className="underline cursor-pointer text-ink">connect the GitHub code for this app</button> instead.
+                </p>
+              )}
+              <p className="text-[12.5px]" style={{ color: '#A3A3A3' }}>We only read. We never change your app, your code or your data.</p>
             </div>
           )}
         </Step>
@@ -298,8 +317,8 @@ export default function LaunchScreen() {
               </div>
             ) : !run ? (
               <div className="space-y-3">
-                <p>We try to read your database the way a stranger on the internet would, and check your code and live site. It takes a minute or two.</p>
-                <PillButton onClick={() => void startRun()} disabled={busy === 'run'}>{busy === 'run' ? 'Starting…' : 'Start the attack'}</PillButton>
+                <p>{launch?.backend === 'code' ? 'We check your code and your live site.' : 'We try to read your database the way a stranger on the internet would, and check your code and your live site.'} It takes a minute or two.</p>
+                <PillButton onClick={() => void startRun()} disabled={busy === 'run'}>{busy === 'run' ? 'Starting…' : 'Start the test'}</PillButton>
               </div>
             ) : (
               <p>Last tested {fmtDay(run.testedAt)}.</p>
@@ -455,7 +474,7 @@ export default function LaunchScreen() {
                   <p>Your {meta?.recheckDays ?? 30} days of checks have ended.</p>
                 ) : (
                   <>
-                    <p>After you paste the prompt, publish or deploy your change first. Then we run the same attacks again.</p>
+                    <p>After you paste the prompt, publish your app so the change goes live. Then we run the same tests again.</p>
                     <PillButton onClick={() => void startRun()} disabled={busy === 'run'}>{busy === 'run' ? 'Starting…' : 'Check my fix'}</PillButton>
                   </>
                 )
@@ -539,3 +558,11 @@ function Progress({ scan }: { scan: ScanDoc | null }) {
     </div>
   );
 }
+
+/** What to connect, in plain words, for the database we saw behind the app. */
+function connectIntro(backend: Backend | null): string {
+  if (backend === 'supabase') return 'Your app keeps its data in Supabase. Connect it with one click. This shows us the app is yours and lets us test it.';
+  if (backend === 'firebase') return 'Your app keeps its data in Firebase. Connect the GitHub code for this app with one click. This shows us the app is yours and lets us test it.';
+  return 'We could not see a database behind your app, so we check its code and its live site. Connect the GitHub code for this app with one click. This shows us the app is yours.';
+}
+

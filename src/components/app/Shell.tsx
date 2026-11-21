@@ -124,8 +124,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       return;
     }
     closeModal(); setNewAppUrl('');
-    setPendingScanId(res.data.scanId);
-    toast(`Scanning ${c.url}…`, '#0A0A0A');
+    // Watch it run, then land on the result with the Launch Check offer.
+    go(`/scanning?scanId=${encodeURIComponent(res.data.scanId)}`);
   };
 
   const startDeepScan = async (fullName: string): Promise<boolean> => {

@@ -7,6 +7,7 @@ import Logo from '@/components/ui/Logo';
 import { GradeLetter } from './ui';
 import { GradeHelp } from './GradeHelp';
 import { useAuth } from '@/lib/auth';
+import LaunchOfferCard, { seenBackend, toolFrom } from './LaunchOfferCard';
 import { api } from '@/lib/api';
 import { claimScanForUser } from '@/lib/claim';
 import { postAuthDestination } from '@/lib/onboardingFlow';
@@ -248,7 +249,10 @@ export default function ResultsScreen() {
 
           {/* The offer: Launch Check (one time per app) */}
           {scan?.status === 'done' && scan.type !== 'deep' && scan.type !== 'upload' && (
-            <LaunchOffer
+            <LaunchOfferCard
+              backend={seenBackend(scan.stack)}
+              problems={issues.length}
+              tool={toolFrom(profile?.onboarding?.builtWith)}
               onStart={() => {
                 const path = `/launch?url=${encodeURIComponent(scan.target.value)}`;
                 if (user) { router.push(path); return; }
@@ -285,25 +289,4 @@ function LockIcon() {
 
 function rank(sev: string): number {
   return sev === 'CRITICAL' ? 3 : sev === 'WARNING' ? 2 : 1;
-}
-
-/** "Want us to try breaking in for real?" One clear paid next step after the free scan. */
-function LaunchOffer({ onStart }: { onStart: () => void }) {
-  return (
-    <div className="mt-8 w-full rounded-[16px] border border-border bg-card px-6 py-6 text-left">
-      <div className="kicker">Launch Check</div>
-      <h2 className="text-[20px] font-semibold tracking-[-0.02em] mt-2">Want us to try breaking in for real?</h2>
-      <p className="text-[14px] text-muted mt-2 leading-[1.6] max-w-[60ch]">
-        Connect your app with one click. We try to read your database the way a stranger on the internet would, and show you
-        exactly what we reached. Then you get one prompt to paste into your AI tool, and you can check your fix as often as you
-        need for 30 days. When every attempt fails, you get a launch report.
-      </p>
-      <div className="mt-5 flex items-center gap-4 flex-wrap">
-        <button onClick={onStart} className="vg-press cursor-pointer inline-flex items-center justify-center bg-ink text-white font-medium text-[15px] rounded-[12px] px-6 h-[48px]">
-          Start my Launch Check, $39
-        </button>
-        <span className="text-[13px] text-faint">One time per app. No subscription. We never change your app.</span>
-      </div>
-    </div>
-  );
 }

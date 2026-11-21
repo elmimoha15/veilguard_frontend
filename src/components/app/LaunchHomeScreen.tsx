@@ -10,7 +10,9 @@ import { hostOf } from '@/lib/url';
 import { subscribeMyLaunches, subscribeRun, launchStep, type LaunchCheck, type LaunchRun, type StepTone } from '@/lib/launch';
 import type { Grade } from './data';
 import { PageHeading, PillButton, GradeChip } from './primitives';
-import { EmptyState } from './EmptyState';
+import { api } from '@/lib/api';
+import { checkUrl } from '@/lib/url';
+import { startFailure } from '@/lib/scanError';
 import OverviewScanCard from './OverviewScanCard';
 
 const TONE: Record<StepTone, { bg: string; fg: string }> = {
@@ -98,11 +100,7 @@ export default function LaunchHomeScreen() {
       {loading ? (
         <div className="vg-skel h-[180px] rounded-[12px]" />
       ) : testable.length === 0 ? (
-        <EmptyState
-          title="Add the app you are about to launch"
-          subtitle="Paste its link. We run a free scan first, then you can let us try to break in."
-          action={{ label: 'Add your app', onClick: () => setModal('addApp') }}
-        />
+        <FirstApp />
       ) : (
         <div className="flex flex-col border-t border-border">
           {testable.map((a) => {
@@ -126,3 +124,42 @@ export default function LaunchHomeScreen() {
     </div>
   );
 }
+
+/** No apps yet: one box, paste your link, free scan, then the results offer the Launch Check. */
+function FirstApp() {
+  const router = useRouter();
+  const { toast } = useApp();
+  const [url, setUrl] = useState('');
+  const [starting, setStarting] = useState(false);
+  const start = async () => {
+    const c = checkUrl(url);
+    if (!c.ok) { toast(c.error!, '#DC2626'); return; }
+    setStarting(true);
+    const r = await api.createScan(c.url!);
+    if (r.ok && r.data.scanId) { router.push(`/scanning?scanId=${encodeURIComponent(r.data.scanId)}`); return; }
+    setStarting(false);
+    toast(startFailure(r.status, r.data).message, '#DC2626');
+  };
+  return (
+    <div className="max-w-[560px] mx-auto text-center pt-6">
+      <h2 className="text-[22px] font-medium tracking-[-0.02em]">Which app are you about to launch?</h2>
+      <p className="text-[14.5px] text-muted mt-2 leading-[1.6]">
+        Paste the link to your live app. We check it for free in about a minute and show you what we find. Then you can let us try to break in.
+      </p>
+      <div className="mt-6 flex items-center gap-2 rounded-[12px] border border-border bg-card px-4 h-[52px]">
+        <span className="font-mono text-[14px]" style={{ color: '#A3A3A3' }}>https://</span>
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && void start()}
+          placeholder="your-app.com"
+          aria-label="Your app's link"
+          className="flex-1 border-0 text-[15px] min-w-0 bg-transparent outline-none"
+        />
+      </div>
+      <PillButton onClick={() => void start()} disabled={starting} className="w-full mt-3 h-[48px]">{starting ? 'Starting…' : 'Check my app for free'}</PillButton>
+      <p className="text-[12.5px] mt-3" style={{ color: '#A3A3A3' }}>We only look at what your site shows to everyone. Nothing is changed.</p>
+    </div>
+  );
+}
+

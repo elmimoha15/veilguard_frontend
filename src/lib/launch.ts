@@ -9,7 +9,7 @@ import { db } from './firebase';
  * ONLY by the backend; the client reads it live and calls the API to act.
  */
 
-export type Backend = 'supabase' | 'firebase';
+export type Backend = 'supabase' | 'firebase' | 'code';
 export type IneligibleReason = 'no_backend' | 'firebase_needs_github' | 'project_mismatch' | 'not_connected' | 'unreachable';
 
 export interface LaunchCheck {
@@ -136,18 +136,20 @@ export const TOOL_LABEL: Record<string, string> = {
 export function ineligibleText(reason: IneligibleReason | null, backend: Backend | null): string {
   switch (reason) {
     case 'not_connected':
-      return backend === 'supabase' ? 'Connect your Supabase project so we can confirm the app is yours. Built with Lovable Cloud? Connect the GitHub repo with its code instead.' : 'Connect your app so we can confirm it is yours.';
+      return backend === 'supabase'
+        ? 'Connect your Supabase project so we can see the app is yours. Built with Lovable Cloud? Connect the GitHub code for it instead.'
+        : 'Connect the GitHub code for this app so we can see it is yours.';
     case 'project_mismatch':
       return backend === 'firebase'
-        ? 'The connected GitHub repo uses a different Firebase project than your live app. Connect the repo for this app.'
-        : 'The connected Supabase project is not the one your live app uses. Connect the project this app uses, or the GitHub repo with its code.';
+        ? 'The GitHub code you connected belongs to a different app. Connect the GitHub code for this app.'
+        : 'The Supabase project you connected is not the one this app uses. Connect the right project, or the GitHub code for this app.';
     case 'firebase_needs_github':
-      return 'Your app runs on Firebase. Connect the GitHub repo with its code so we can confirm it is yours.';
+      return 'Your app keeps its data in Firebase. Connect the GitHub code for this app so we can see it is yours.';
     case 'unreachable':
       return 'We could not reach your app. Check the link works, then try again.';
     case 'no_backend':
     default:
-      return 'Launch Check works with apps on Supabase, or on Firebase with your code on GitHub. Your free scan results still apply.';
+      return 'Connect the GitHub code for this app and we check its code and its live site.';
   }
 }
 
@@ -201,7 +203,7 @@ export function testedList(run: LaunchRun, backend: Backend | null, tablesChecke
   const what = backend === 'firebase' ? 'collection' : 'table';
   const out: string[] = [];
   if (run.tested.database) out.push(`A stranger reading your database: we tried to read ${tablesChecked === null ? 'every' : fmt(tablesChecked)} ${what}${tablesChecked === 1 ? '' : 's'} without signing in, using only the public key your app already shares with every visitor.`);
-  if (run.tested.code) out.push('Your code: leaked secret keys, missing login checks on server routes, injection risks, unchecked payment webhooks and risky settings.');
+  if (run.tested.code) out.push('Your code: secret keys left in it, pages and actions that skip the login check, ways to sneak commands in, payments that are not checked, and risky settings.');
   if (run.tested.outside) out.push('Your live site: secret keys in the code sent to visitors, files that should never be public, and browser settings.');
   return out;
 }

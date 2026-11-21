@@ -8,6 +8,7 @@ import { toUiFinding, toUiCounts, activeFindings } from '@/lib/adapters';
 import { scanLabel, repoDisplay, useApps } from '@/lib/hooks';
 import { api } from '@/lib/api';
 import { useAuth, isPaid } from '@/lib/auth';
+import { flagOn } from '@/lib/flags';
 import { upsellHref } from '@/lib/url';
 import { useApp } from './state';
 import { scanFailure, startFailure, SUPPORT_LINK, type ScanKind } from '@/lib/scanError';
@@ -17,6 +18,7 @@ import DeepScanHints from './DeepScanHints';
 import ScanNotes from './ScanNotes';
 import GoodToHave from './GoodToHave';
 import GradeExplainer from './GradeExplainer';
+import LaunchOfferCard, { seenBackend, toolFrom } from './LaunchOfferCard';
 
 /**
  * The ONE-TIME, in-app result reveal shown immediately after a signed-in user
@@ -108,7 +110,7 @@ export default function ScanResultScreen() {
           <p className="text-[15px] text-muted mt-3 leading-[1.5] max-w-[46ch] mx-auto">{f.body}</p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <PillButton onClick={onPrimary} disabled={retrying}>{primaryLabel}</PillButton>
-            <PillButton variant="outline" onClick={() => router.push('/dashboard')}>Back to overview</PillButton>
+            <PillButton variant="outline" onClick={() => router.push('/dashboard')}>Back to home</PillButton>
           </div>
           {f.showSupport && <a href={SUPPORT_LINK} className="block mt-5 text-[13.5px] text-muted hover:text-ink underline">Still stuck? Contact support</a>}
         </Card>
@@ -136,7 +138,7 @@ export default function ScanResultScreen() {
           <p className="font-mono text-[12.5px] mt-1" style={{ color: '#A3A3A3' }}>{scan ? repoDisplay(scanLabel(scan)) : ''}</p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <PillButton onClick={() => router.push(`/scanning?scanId=${scanId}`)}>Watch progress</PillButton>
-            <PillButton variant="outline" onClick={() => router.push('/dashboard')}>Back to overview</PillButton>
+            <PillButton variant="outline" onClick={() => router.push('/dashboard')}>Back to home</PillButton>
           </div>
         </Card>
       </div>
@@ -161,14 +163,24 @@ export default function ScanResultScreen() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <PillButton onClick={openFindings} icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>} tooltip="See every issue">View all {findings.length} findings</PillButton>
-            <PillButton variant="outline" onClick={() => router.push('/dashboard')}>Overview</PillButton>
+            <PillButton variant="outline" onClick={() => router.push('/dashboard')}>Home</PillButton>
           </div>
         </div>
         <SeverityTiles critical={counts.critical} warnings={counts.warnings} passed={counts.passed} className="mt-5" />
       </Card>
 
-      {/* stack-aware nudges (connect Supabase / Firebase-rules note) */}
-      <DeepScanHints scan={scan} />
+      {/* The next step: a Launch Check, tailored to what we saw behind the app. */}
+      {scan.type !== 'deep' && scan.type !== 'upload' && (
+        <LaunchOfferCard
+          backend={seenBackend(scan.stack)}
+          problems={counts.critical + counts.warnings}
+          tool={toolFrom(profile?.onboarding?.builtWith)}
+          onStart={() => router.push(`/launch?url=${encodeURIComponent(scan.target.value)}`)}
+        />
+      )}
+
+      {/* stack-aware nudges for the old Guard deep scan */}
+      {flagOn('guardPlan') && <DeepScanHints scan={scan} />}
 
       {/* informational notes about how the scan ran (e.g. history truncated) */}
       <ScanNotes notes={scan.notes} />
