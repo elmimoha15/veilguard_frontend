@@ -14,6 +14,9 @@ const FILES = [
   'src/components/app/ScanResultScreen.tsx',
   'src/components/app/LaunchHomeScreen.tsx',
   'src/components/app/FindingDetailScreen.tsx',
+  'src/components/preview/screens.tsx',
+  'src/components/preview/dummy.ts',
+  'src/components/preview/PreviewShell.tsx',
 ];
 
 /** Visible copy only: JSX text and string literals, without code comments. */
